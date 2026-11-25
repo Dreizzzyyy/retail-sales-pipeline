@@ -1,0 +1,22 @@
+# Python environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Generated data and databases
+data/clean/
+*.db
+*.sqlite
+*.sqlite3
+
+# VS Code local settings
+.vscode/

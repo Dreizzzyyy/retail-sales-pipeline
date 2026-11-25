@@ -1,0 +1,138 @@
+# Retail Sales Data Pipeline with Python and SQL
+
+## Business problem
+
+A store manager wants to know which branch recorded the most sales.
+In this practice dataset, cash and electronic purchases are recorded in
+separate CSV files. Duplicate invoices can inflate a branch's sales, and
+missing totals can understate them.
+
+This Python pipeline cleans and validates both files, then loads one row
+per accepted invoice into SQLite. The manager can use the resulting SQL
+reports to compare tax-inclusive sales across branches.
+
+## Dataset source and modifications
+
+The two practice files were adapted from
+[supermarket_sales.csv in deepakorani/Supermarket-Sales-Kaggle-Dataset](https://github.com/deepakorani/Supermarket-Sales-Kaggle-Dataset/blob/main/supermarket_sales.csv).
+The data was split by payment type into `cash_sales.csv` for cash purchases
+and `electronic_payments.csv` for credit card and e-wallet purchases.
+
+Cleaning problems were added deliberately. Each file has one exact duplicate
+row. The cash file also has blank totals and ratings. Payment labels include
+`Paid`, `CC`, and ` Cash` (with a leading space). The pipeline preserves both
+practice files unchanged in `data/raw/`.
+
+Each accepted row represents one invoice. The files contain no customer ID,
+so the reports count invoices.
+
+## Pipeline overview
+
+`main.py` runs the pipeline from raw files through reporting.
+The cleaner counts and removes exact duplicate copies before loading.
+
+```mermaid
+flowchart TD
+    cash["cash_sales.csv"] --> clean["Clean, validate and combine invoices"]
+    electronic["electronic_payments.csv"] --> clean
+
+    clean -->|Accepted| accepted["accepted_sales.csv"]
+    clean -->|Invalid| rejected["rejected_rows.csv"]
+    clean -->|Conflicting IDs| conflicts["review_conflicts.csv"]
+
+    accepted --> db[("SQLite: retail_sales.db")]
+    db --> reports["Run SQL reports"]
+    reports --> terminal["Six reports in the terminal"]
+    reports --> low["low_rated_invoices.csv"]
+```
+
+See the [architecture decisions](docs/architecture.md) for the tax-recovery
+rule, the treatment of missing ratings, and how the SQLite load handles reruns.
+
+## Local setup
+
+Use Python 3.10 or later on Ubuntu/WSL. Python's SQLite library must
+support [STRICT tables](https://www.sqlite.org/stricttables.html)
+(SQLite 3.37 or later).
+
+From the project root, create the virtual environment and install the dependencies:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+## Run the pipeline
+
+Place `cash_sales.csv` and `electronic_payments.csv` in `data/raw/`.
+From the project root, run:
+
+```bash
+.venv/bin/python main.py
+```
+
+With the supplied practice files, the load summary reads
+`Loaded: 1000 | Total including tax: 322966.7490`.
+
+The pipeline writes the SQLite database to `data/clean/retail_sales.db`,
+prints six summary reports in the terminal, and saves invoices with a
+recorded rating below 5 to `data/clean/low_rated_invoices.csv`.
+
+## Verified row counts
+
+The pipeline read 345 rows from `cash_sales.csv` and 657 from
+`electronic_payments.csv`, for 1,002 input rows.
+
+| Outcome | Rows |
+|---|---:|
+| Accepted and loaded into SQLite | 1,000 |
+| Duplicate copies removed | 2 |
+| Rejected for invalid values | 0 |
+| Sent for invoice ID conflict review | 0 |
+| **Total accounted for** | **1,002** |
+
+Each input file contained one duplicate copy. Among the 1,000 accepted
+invoices, 21 had a missing total recovered from verified tax data.
+Eight had a missing rating, leaving 992 observed ratings.
+
+## Sample result
+
+Branch C recorded the highest tax-inclusive sales, at 110,568.7065 across
+328 invoices. Branch A recorded the most purchases, with 340 invoices.
+
+| Branch | Invoices | Sales including tax |
+|---|---:|---:|
+| C | 328 | 110,568.7065 |
+| A | 340 | 106,200.3705 |
+| B | 332 | 106,197.6720 |
+
+[Sales by branch](sql/sales_by_branch.sql) · [Invoice counts by branch](sql/payment_share_by_branch.sql)
+
+Across branches, Food and beverages led product lines with 56,144.8440 in
+tax-inclusive sales. Its average rating was 7.12 across 173 recorded ratings.
+The low-rating report contained 150 invoices with a recorded rating below 5.
+
+## SQL reports
+
+| Business question | Query |
+|---|---|
+| How much did each branch sell, including tax? | [Sales by branch](sql/sales_by_branch.sql) |
+| How did tax-inclusive sales change by calendar month? | [Monthly sales](sql/monthly_sales.sql) |
+| How much did each product line sell, and how many scores support its average rating? | [Product-line sales and ratings](sql/product_line_sales.sql) |
+| What share of each branch's invoices was paid in cash or electronically? | [Payment share](sql/payment_share_by_branch.sql) |
+| Which product line led sales in each branch, with ties settled alphabetically? | [Top product line](sql/top_product_line_by_branch.sql) |
+| How did the average tax-inclusive invoice compare for VIP and Regular purchases? | [Average invoice value](sql/average_invoice_by_customer_type.sql) |
+| Which invoices received a recorded rating below 5? | [Low-rated invoices](sql/low_rated_invoices.sql) |
+
+## Run the tests
+
+From the project root, run the six tests with the same environment as the pipeline.
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+The tests cover payment labels, total recovery, blank and out-of-range
+ratings, conflicting invoice IDs, and loading the same input twice.
+The rerun test uses a temporary SQLite database and checks both the invoice
+count and the tax-inclusive sales total after each load.

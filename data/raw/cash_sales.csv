@@ -1,0 +1,346 @@
+Invoice ID,Date,Branch,Customer type,Gender,Product line,Tax 5%,Total,Payment,Rating
+189-40-5216,1/9/2019,C,Regular,Male,Electronic accessories,33.7295,708.3195,Cash,6
+565-17-3836,3/12/2019,A,VIP,Female,Health and beauty,9.534,200.214,Cash,9.1
+227-07-4446,2/10/2019,C,VIP,Female,Electronic accessories,39.065,820.365,Cash,4.4
+130-98-8941,2/9/2019,C,Regular,Male,Fashion accessories,22.491,,Cash,5.7
+598-06-7312,2/16/2019,B,VIP,Male,Fashion accessories,4.5675,95.9175,Cash,6.8
+400-89-4171,1/28/2019,C,Regular,Female,Sports and travel,32.388,680.148,Cash,9.3
+343-61-3544,1/29/2019,B,VIP,Male,Sports and travel,13.335,280.035,Cash,8.6
+434-83-9547,1/23/2019,C,VIP,Male,Food and beverages,15.388,323.148,Cash,7.7
+845-94-6841,1/8/2019,C,VIP,Female,Food and beverages,32.796,688.716,Cash,4
+305-18-3552,2/12/2019,B,VIP,Male,Home and lifestyle,30.19,633.99,Cash,6
+258-69-7810,1/26/2019,C,Regular,Female,Fashion accessories,9.2125,193.4625,Cash,9.2
+592-46-1692,1/11/2019,C,VIP,Female,Food and beverages,12.8695,270.2595,Cash,7.4
+354-25-5821,2/8/2019,B,VIP,Female,Sports and travel,20.736,435.456,Cash,5.6
+106-35-6779,3/27/2019,A,VIP,Male,Home and lifestyle,4.434,93.114,Cash,5.8
+396-90-2219,2/23/2019,B,Regular,Female,Electronic accessories,5.984,125.664,Cash,8.6
+608-05-3804,2/25/2019,B,VIP,Male,Electronic accessories,1.9875,41.7375,Cash,6.1
+232-11-3025,1/24/2019,A,Regular,Male,Sports and travel,39.385,827.085,Cash,6.4
+749-81-8133,3/11/2019,A,Regular,Female,Fashion accessories,18.934,397.614,Cash,
+299-29-0180,3/9/2019,B,VIP,Female,Home and lifestyle,18.263,383.523,Cash,9.3
+830-58-2383,2/8/2019,B,Regular,Male,Home and lifestyle,6.35,133.35,Cash,8.6
+162-48-8011,2/10/2019,A,VIP,Female,Food and beverages,11.1475,234.0975,Cash,8.5
+149-14-0304,2/6/2019,C,VIP,Female,Health and beauty,11.4,239.4,Cash,6.6
+532-59-7201,1/31/2019,B,VIP,Male,Sports and travel,23.979,503.559,Cash,5.5
+124-31-1458,1/8/2019,A,VIP,Female,Electronic accessories,11.9385,250.7085,Cash,6.6
+291-21-5991,3/29/2019,B,VIP,Male,Health and beauty,15.3225,321.7725,Cash,7
+582-52-8065,2/22/2019,B,Regular,Female,Fashion accessories,24.4395,513.2295,Cash,8.9
+834-61-8124,1/26/2019,A,Regular,Male,Electronic accessories,18.0915,379.9215,Cash,5.5
+767-54-1907,2/13/2019,B,VIP,Female,Fashion accessories,7.39,,Cash,6.9
+733-33-4967,3/3/2019,C,Regular,Male,Electronic accessories,8.34,175.14,Cash,6.3
+843-73-4724,1/25/2019,A,Regular,Male,Fashion accessories,3.705,77.805,Cash,9.2
+198-66-9832,2/4/2019,B,VIP,Female,Fashion accessories,7.204,151.284,Cash,9.5
+514-37-2845,3/20/2019,B,Regular,Male,Fashion accessories,9.925,208.425,Cash,9
+379-17-6588,3/14/2019,C,Regular,Male,Fashion accessories,29.805,,Cash,5.3
+286-01-5402,3/30/2019,A,Regular,Female,Sports and travel,14.0805,295.6905,Cash,9.6
+563-47-4072,1/22/2019,B,Regular,Female,Health and beauty,16.743,351.603,Cash,9.9
+174-75-0888,3/14/2019,B,Regular,Male,Electronic accessories,9.711,203.931,Cash,7.3
+257-60-7754,1/8/2019,A,Regular,Female,Electronic accessories,10.046,210.966,Cash,9
+305-03-2383,2/15/2019,A,Regular,Female,Food and beverages,10.065,211.365,Cash,7.5
+458-61-0011,2/20/2019,B,Regular,Male,Food and beverages,12.06,253.26,Cash,5.8
+466-61-5506,2/26/2019,B,VIP,Female,Electronic accessories,27.21,571.41,Cash,5.3
+542-41-0513,3/15/2019,B,VIP,Female,Electronic accessories,11.498,241.458,Cash,6.6
+756-01-7507,1/22/2019,C,Regular,Female,Health and beauty,5.095,106.995,Cash,6
+280-17-4359,1/25/2019,C,VIP,Male,Health and beauty,45.25,,Cash,8.1
+189-98-2939,3/1/2019,C,Regular,Male,Fashion accessories,35.3475,742.2975,Cash,7.2
+695-51-0018,2/10/2019,B,Regular,Female,Sports and travel,6.968,146.328,Cash,7.4
+241-72-9525,2/16/2019,B,Regular,Male,Sports and travel,25.955,545.055,Cash,8.2
+426-39-2418,1/14/2019,C,Regular,Male,Electronic accessories,21.4935,451.3635, Cash,9.8
+554-53-3790,3/22/2019,B,Regular,Male,Sports and travel,11.106,233.226,Cash,4.5
+269-04-5750,2/21/2019,B,VIP,Male,Fashion accessories,14.764,310.044,Cash,6.7
+145-94-9061,1/25/2019,B,Regular,Female,Food and beverages,22.09,463.89,Cash,9.6
+326-71-2155,2/3/2019,C,Regular,Female,Sports and travel,14.79,310.59,Cash,6.1
+163-56-7055,3/26/2019,C,VIP,Male,Fashion accessories,2.4355,51.1455,Paid,4.1
+802-70-5316,3/6/2019,A,VIP,Female,Sports and travel,27.639,580.419,Cash,8.3
+278-86-2735,3/27/2019,A,Regular,Female,Food and beverages,7.851,164.871,Cash,9.2
+796-12-2025,2/11/2019,C,Regular,Male,Fashion accessories,31.06,652.26, Cash,5.9
+875-31-8302,1/3/2019,B,Regular,Male,Sports and travel,4.669,98.049,Cash,9.6
+525-88-7307,1/31/2019,B,VIP,Male,Sports and travel,3.791,79.611,Cash,5.8
+460-93-5834,1/13/2019,A,Regular,Male,Sports and travel,15.953,335.013,Cash,5
+885-56-0389,2/12/2019,C,VIP,Male,Fashion accessories,2.6175,,Cash,4
+733-01-9107,3/5/2019,B,Regular,Male,Home and lifestyle,24.81,521.01,Cash,7.4
+384-59-6655,2/19/2019,A,VIP,Female,Food and beverages,44.397,932.337,Cash,8.4
+789-23-8625,1/24/2019,B,VIP,Male,Fashion accessories,13.983,293.643,Cash,7.2
+531-56-4728,2/11/2019,A,Regular,Male,Home and lifestyle,12.012,252.252,Cash,5.4
+744-09-5786,1/2/2019,B,Regular,Male,Electronic accessories,6.603,138.663,Cash,7.6
+320-49-6392,3/4/2019,C,Regular,Female,Electronic accessories,1.512,31.752, Cash,8.4
+740-11-5257,2/24/2019,C,Regular,Male,Electronic accessories,12.37,259.77,Cash,7.1
+132-32-9879,3/9/2019,B,VIP,Female,Electronic accessories,18.792,,Cash,9.5
+556-97-7101,1/1/2019,C,Regular,Female,Electronic accessories,6.322,132.762,Cash,
+554-42-2417,1/9/2019,C,Regular,Female,Sports and travel,47.72,1002.12,Cash,5.2
+649-11-3678,2/26/2019,C,Regular,Female,Food and beverages,10.3185,216.6885,Cash,5.5
+613-59-9758,1/27/2019,C,Regular,Female,Sports and travel,7.18,150.78,Cash,5.4
+571-94-0759,1/8/2019,B,VIP,Female,Food and beverages,37.3,783.3,Cash,9.5
+565-67-6697,3/2/2019,B,VIP,Male,Home and lifestyle,12.15,255.15,Cash,4.8
+585-11-6748,3/15/2019,B,VIP,Male,Sports and travel,14.52,304.92,Cash,5.3
+277-35-5865,3/9/2019,C,VIP,Female,Food and beverages,44.5365,935.2665,Cash,6.7
+741-73-3559,2/27/2019,B,Regular,Male,Sports and travel,16.8175,353.1675,Cash,6.9
+873-95-4984,2/15/2019,B,VIP,Female,Health and beauty,26.915,565.215,Cash,7.7
+125-45-2293,1/19/2019,A,Regular,Female,Fashion accessories,29.73,,Cash,4.2
+406-46-7107,1/11/2019,A,Regular,Female,Home and lifestyle,28.956,608.076,Cash,4.5
+779-06-0012,1/19/2019,C,VIP,Female,Home and lifestyle,4.4305,93.0405,Cash,7.7
+394-55-6384,1/25/2019,C,VIP,Female,Sports and travel,31.5855,663.2955,Cash,6.7
+326-78-5178,2/3/2019,C,VIP,Male,Food and beverages,31.99,671.79,Cash,9.5
+831-81-6575,2/23/2019,B,VIP,Female,Electronic accessories,34.0155,714.3255,Cash,8
+716-39-1409,3/19/2019,B,Regular,Male,Health and beauty,10.6225,223.0725,Cash,8
+777-82-7220,3/3/2019,B,VIP,Male,Home and lifestyle,12.048,253.008,Cash,7.7
+778-34-2523,1/24/2019,A,VIP,Female,Electronic accessories,19.448,,Cash,5
+732-04-5373,2/8/2019,B,VIP,Male,Home and lifestyle,9.294,195.174,Cash,7
+537-72-0426,3/20/2019,C,VIP,Male,Fashion accessories,35.495,745.395,Cash,5.7
+728-47-9078,1/19/2019,C,VIP,Male,Food and beverages,11.918,250.278,Cash,9.8
+196-01-2849,2/10/2019,C,VIP,Female,Fashion accessories,25.683,539.343, Cash,9.5
+674-56-6360,3/22/2019,A,Regular,Male,Electronic accessories,4.7575,99.9075,Cash,6
+436-54-4512,3/20/2019,A,VIP,Female,Food and beverages,4.5805,96.1905,Cash,9.8
+423-64-4619,3/7/2019,A,VIP,Female,Health and beauty,6.9975,146.9475,Cash,5
+735-06-4124,2/25/2019,C,Regular,Male,Food and beverages,2.4305,51.0405,Cash,4.4
+118-62-1812,3/24/2019,C,VIP,Female,Home and lifestyle,15.676,329.196,Cash,7.9
+864-24-7918,2/22/2019,A,VIP,Female,Sports and travel,12.245,257.145,Cash,8.1
+186-79-9562,3/29/2019,B,Regular,Male,Health and beauty,25.1195,527.5095,Cash,8.9
+853-23-2453,2/14/2019,B,VIP,Male,Health and beauty,15.148,318.108,Cash,7.6
+131-70-8179,2/17/2019,A,VIP,Female,Health and beauty,13.8135,290.0835,Cash,4.2
+848-62-7243,3/15/2019,A,Regular,Male,Health and beauty,11.2005,235.2105,Cash,7.4
+289-65-5721,1/26/2019,B,Regular,Female,Fashion accessories,8.137,170.877,Cash,6.5
+324-92-3863,2/5/2019,A,VIP,Male,Electronic accessories,2.089,43.869,Cash,9.8
+340-66-0321,3/25/2019,A,VIP,Male,Electronic accessories,7.272,152.712,Cash,7.6
+187-83-5490,1/31/2019,A,VIP,Male,Electronic accessories,4.154,87.234,Cash,4.7
+364-33-8584,3/8/2019,B,VIP,Female,Food and beverages,4.4075,92.5575,Cash,8.5
+220-68-6701,3/17/2019,A,Regular,Female,Home and lifestyle,15.494,325.374,Cash,4.2
+541-89-9860,2/15/2019,C,VIP,Female,Fashion accessories,12.072,,Cash,8.1
+566-19-5475,1/7/2019,B,Regular,Male,Fashion accessories,16.7895,,Cash,6.2
+110-48-7033,1/29/2019,B,VIP,Male,Fashion accessories,6.524,137.004,Cash,9
+451-28-5717,3/20/2019,C,VIP,Female,Home and lifestyle,24.951,523.971,Cash,7.3
+447-15-7839,2/9/2019,A,VIP,Female,Sports and travel,11.12,233.52,Cash,4.2
+327-40-9673,1/13/2019,B,VIP,Male,Sports and travel,21.78,457.38,Cash,6.9
+841-35-6630,3/9/2019,C,Regular,Female,Electronic accessories,22.773,478.233,Cash,8.7
+548-48-3156,3/19/2019,A,VIP,Female,Food and beverages,8.334,175.014,Cash,7.6
+278-97-7759,2/18/2019,A,VIP,Female,Electronic accessories,3.124,65.604,Cash,4.7
+347-56-2442,2/22/2019,A,Regular,Male,Home and lifestyle,3.291,69.111,Cash,4.1
+453-33-6436,2/7/2019,A,Regular,Female,Home and lifestyle,37.248,782.208,Cash,6.8
+528-87-5606,2/12/2019,B,VIP,Female,Electronic accessories,1.974,41.454,Cash,6.5
+150-89-8043,2/14/2019,A,Regular,Male,Sports and travel,6.6975,140.6475, Cash,6.2
+727-75-6477,3/29/2019,C,Regular,Male,Electronic accessories,5.768,121.128,Cash,6.4
+320-32-8842,3/17/2019,C,VIP,Female,Food and beverages,1.131,23.751,Cash,6.4
+226-31-3081,3/8/2019,C,Regular,Female,Electronic accessories,3.82,80.22,Cash,9.6
+228-96-1411,3/4/2019,C,VIP,Female,Food and beverages,39.48,829.08,Cash,7.6
+275-28-0149,2/25/2019,A,Regular,Male,Sports and travel,3.1845,66.8745,Paid,6
+633-91-1052,1/27/2019,A,Regular,Female,Home and lifestyle,1.203,25.263,Cash,5.1
+420-18-8989,2/2/2019,A,VIP,Female,Sports and travel,20.608,432.768,Cash,9.6
+759-29-9521,3/4/2019,A,VIP,Female,Fashion accessories,22.032,462.672,Cash,8
+221-25-5073,3/4/2019,A,Regular,Female,Food and beverages,14.932,313.572,Cash,8.5
+709-58-4068,2/28/2019,B,Regular,Female,Fashion accessories,20.545,431.445,Cash,7.3
+134-75-2619,3/25/2019,A,VIP,Male,Electronic accessories,6.762,142.002,Cash,6.9
+639-76-1242,2/3/2019,C,Regular,Male,Food and beverages,10.13,212.73,Cash,4.5
+803-17-8013,2/17/2019,A,VIP,Female,Home and lifestyle,35.516,745.836,Cash,4.1
+282-35-2475,3/25/2019,B,Regular,Female,Sports and travel,9.331,195.951,Cash,6.3
+678-79-0726,1/18/2019,C,VIP,Female,Sports and travel,40.7835,856.4535,Cash,5.1
+554-53-8700,2/2/2019,C,VIP,Male,Home and lifestyle,5.611,117.831,Cash,6.3
+687-15-1097,1/3/2019,C,VIP,Female,Health and beauty,2.112,44.352,Cash,9.7
+489-64-4354,3/9/2019,C,Regular,Male,Fashion accessories,0.814,17.094,Cash,5
+740-22-2500,1/23/2019,C,Regular,Female,Electronic accessories,12.6075,264.7575,Cash,9.8
+200-40-6154,2/9/2019,B,VIP,Male,Home and lifestyle,19.773,415.233,Cash,5.7
+848-24-9445,3/26/2019,C,VIP,Male,Health and beauty,4.37,91.77,Cash,4.9
+114-35-5271,2/7/2019,B,Regular,Female,Electronic accessories,23.164,486.444,Cash,8.1
+213-32-1216,1/23/2019,A,Regular,Female,Electronic accessories,19.818,416.178,Cash,7.3
+786-94-2700,2/28/2019,A,VIP,Male,Food and beverages,24.186,507.906,Cash,9.1
+622-20-1945,1/18/2019,C,Regular,Female,Health and beauty,1.971,41.391,Cash,8.4
+566-71-1091,2/3/2019,A,Regular,Male,Fashion accessories,19.255,404.355,Cash,5.5
+577-34-7579,1/10/2019,C,VIP,Male,Food and beverages,22.7205,477.1305,Cash,5.4
+800-09-8606,1/29/2019,A,VIP,Female,Home and lifestyle,21.8425,458.6925,Cash,6.6
+174-36-3675,2/14/2019,C,VIP,Male,Food and beverages,9.937,208.677,Cash,5.2
+316-66-3011,1/23/2019,A,VIP,Female,Food and beverages,21.4335,450.1035,Cash,5
+539-21-7227,1/26/2019,B,Regular,Female,Sports and travel,12.885,,Cash,4.2
+497-36-0989,2/15/2019,A,Regular,Male,Fashion accessories,7.791,163.611,Cash,7.9
+719-76-3868,3/12/2019,C,VIP,Male,Food and beverages,18.852,395.892,Cash,8.6
+629-42-4133,2/19/2019,C,Regular,Male,Health and beauty,8.72,183.12,Cash,8.3
+603-07-0961,1/10/2019,C,VIP,Male,Electronic accessories,18.6975,,Cash,4.9
+279-62-1445,2/21/2019,C,VIP,Female,Fashion accessories,0.627,13.167,Cash,8.2
+191-10-6171,1/25/2019,B,Regular,Female,Fashion accessories,13.867,291.207,Cash,7.5
+868-81-1752,2/7/2019,B,Regular,Male,Home and lifestyle,9.909,208.089,Cash,6.8
+133-14-7229,1/1/2019,C,Regular,Male,Health and beauty,6.287,132.027,Cash,5
+827-77-7633,2/17/2019,A,Regular,Male,Sports and travel,44.1405,,Cash,9.3
+210-57-1719,2/5/2019,B,Regular,Female,Health and beauty,26.208,550.368,Paid,9.7
+805-86-0265,3/20/2019,A,Regular,Male,Home and lifestyle,42.282,887.922,Cash,9.8
+418-02-5978,2/11/2019,B,Regular,Female,Health and beauty,37.8405,794.6505,Cash,8
+605-03-2706,3/25/2019,A,Regular,Female,Health and beauty,2.37,49.77,Cash,9.5
+319-74-2561,2/21/2019,A,VIP,Female,Electronic accessories,14.196,298.116,Cash,5.5
+173-82-9529,1/26/2019,B,Regular,Female,Fashion accessories,18.975,398.475,Cash,9.7
+556-86-3144,1/13/2019,C,VIP,Female,Fashion accessories,3.7145,78.0045,Cash,5
+498-41-1961,2/20/2019,B,Regular,Male,Health and beauty,16.67,350.07,Cash,7.6
+593-95-4461,3/24/2019,C,VIP,Male,Home and lifestyle,3.743,78.603, Cash,6.9
+560-30-5617,3/24/2019,B,Regular,Female,Sports and travel,6.1925,130.0425,Cash,8.5
+848-42-2560,3/5/2019,A,Regular,Female,Fashion accessories,8.191,172.011,Cash,7.8
+318-81-2368,3/19/2019,C,Regular,Female,Electronic accessories,2.31,48.51,Cash,6.3
+484-22-8230,1/8/2019,C,VIP,Female,Fashion accessories,18.1615,381.3915,Cash,4.5
+166-19-2553,1/18/2019,A,VIP,Male,Sports and travel,26.718,561.078,Paid,9.9
+870-54-3162,1/27/2019,A,Regular,Female,Sports and travel,8.0625,169.3125,Cash,9
+256-58-3609,3/18/2019,C,VIP,Male,Fashion accessories,4.599,96.579,Cash,9.8
+227-50-3718,3/4/2019,A,Regular,Male,Health and beauty,3.655,76.755,Cash,4.4
+556-72-8512,1/30/2019,C,Regular,Male,Home and lifestyle,1.148,24.108,Cash,4.3
+354-39-5160,2/18/2019,A,VIP,Female,Home and lifestyle,10.326,216.846, Cash,9.8
+362-58-8315,3/25/2019,C,Regular,Male,Fashion accessories,19.13,401.73,Cash,9.9
+338-65-2210,2/5/2019,C,VIP,Female,Health and beauty,34.3,720.3,Cash,9.1
+640-49-2076,1/10/2019,B,Regular,Male,Sports and travel,33.512,703.752,Cash,5.1
+867-47-1948,1/9/2019,C,Regular,Female,Home and lifestyle,7.9,165.9,Cash,7.8
+849-09-3807,2/18/2019,A,VIP,Female,Fashion accessories,30.919,,Cash,6.6
+269-10-8440,1/21/2019,A,VIP,Male,Health and beauty,18.6095,390.7995,Cash,8.9
+533-33-5337,2/7/2019,B,Regular,Male,Electronic accessories,39.695,833.595,Cash,6.2
+200-16-5952,1/17/2019,C,VIP,Male,Food and beverages,6.565,137.865,Cash,6
+346-12-3257,3/4/2019,B,VIP,Male,Electronic accessories,8.658,181.818,Cash,8
+834-25-9262,1/6/2019,C,Regular,Female,Fashion accessories,16.336,343.056,Paid,9.1
+290-68-2984,3/16/2019,A,Regular,Male,Home and lifestyle,4.75,99.75,Cash,5.2
+102-06-2002,3/20/2019,C,VIP,Male,Sports and travel,6.3125,,Cash,6.1
+242-11-3142,2/24/2019,B,VIP,Male,Fashion accessories,8.377,175.917,Cash,4.6
+198-84-7132,1/2/2019,B,VIP,Male,Fashion accessories,18.2745,383.7645,Cash,7
+233-34-0817,2/15/2019,C,VIP,Female,Electronic accessories,4.942,103.782,Cash,
+588-01-7461,3/24/2019,C,Regular,Female,Food and beverages,15.291,321.111,Cash,4.2
+807-34-3742,3/26/2019,A,Regular,Male,Fashion accessories,2.619,54.999,Cash,5.8
+314-23-4520,1/15/2019,C,VIP,Male,Health and beauty,28.4305,597.0405,Cash,9
+865-41-9075,1/28/2019,A,Regular,Male,Food and beverages,4.0355,84.7455,Cash,8.1
+173-57-2300,3/13/2019,C,VIP,Male,Sports and travel,7.288,153.048,Cash,6.1
+346-84-3103,3/2/2019,B,VIP,Female,Electronic accessories,3.305,69.405,Cash,4.3
+891-01-7034,1/1/2019,B,Regular,Female,Electronic accessories,22.413,470.673,Cash,6.7
+617-15-4209,3/16/2019,C,VIP,Male,Health and beauty,1.537,32.277,Cash,7.2
+443-60-9639,1/24/2019,C,VIP,Female,Home and lifestyle,3.0435,63.9135,Cash,5.5
+462-67-9126,1/21/2019,A,Regular,Male,Home and lifestyle,21.966,461.286,Cash,7.2
+316-68-6352,1/21/2019,A,VIP,Female,Food and beverages,3.636,76.356,Cash,7.1
+361-85-2571,3/30/2019,A,Regular,Female,Sports and travel,22.37,469.77,Cash,7.4
+702-83-5291,3/27/2019,C,VIP,Male,Fashion accessories,44.919,943.299,Paid,6.6
+817-48-8732,1/20/2019,A,VIP,Female,Home and lifestyle,36.175,759.675,Cash,5.4
+148-41-7930,1/23/2019,C,Regular,Male,Health and beauty,34.986,734.706,Cash,6.1
+388-76-2555,2/13/2019,B,Regular,Male,Sports and travel,4.107,86.247,Cash,
+597-78-7908,2/18/2019,C,Regular,Male,Fashion accessories,13.533,284.193,Paid,6.2
+861-77-0145,3/3/2019,C,VIP,Male,Electronic accessories,40.985,860.685,Cash,9.2
+895-03-6665,2/16/2019,B,Regular,Female,Fashion accessories,16.4295,345.0195,Cash,4.2
+745-71-3520,2/4/2019,A,VIP,Female,Electronic accessories,8.827,,Cash,8.2
+279-74-2924,1/4/2019,B,VIP,Male,Electronic accessories,3.6085,75.7785,Cash,6.1
+246-11-3901,2/15/2019,C,Regular,Female,Electronic accessories,16.4,344.4,Cash,6.2
+272-27-9238,2/19/2019,C,Regular,Female,Food and beverages,8.248,173.208,Cash,7.1
+715-20-1673,3/6/2019,B,Regular,Male,Electronic accessories,7.095,148.995,Cash,9.4
+217-58-1179,1/5/2019,A,VIP,Male,Home and lifestyle,12.53,263.13,Cash,4.2
+655-85-5130,3/13/2019,B,VIP,Female,Fashion accessories,7.66,160.86,Cash,5.7
+181-82-6255,2/8/2019,B,Regular,Female,Home and lifestyle,4.911,103.131,Cash,7
+387-49-4215,1/8/2019,B,VIP,Female,Sports and travel,7.275,152.775,Cash,6.7
+372-62-5264,1/16/2019,C,Regular,Female,Food and beverages,23.67,497.07, Cash,7.6
+849-09-3807,2/18/2019,A,VIP,Female,Fashion accessories,30.919,,Cash,6.6
+630-74-5166,3/22/2019,A,Regular,Male,Sports and travel,18.639,391.419,Cash,7.4
+778-89-7974,3/30/2019,C,Regular,Male,Health and beauty,21.063,442.323,Cash,7.4
+234-65-2137,1/16/2019,C,Regular,Male,Home and lifestyle,47.79,1003.59,Cash,4.8
+784-08-0310,1/13/2019,C,VIP,Female,Food and beverages,4.208,88.368,Cash,7.6
+237-44-6163,1/24/2019,A,Regular,Male,Electronic accessories,4.224,88.704,Cash,7.6
+731-59-7531,3/30/2019,B,VIP,Male,Health and beauty,29.028,609.588,Cash,4.6
+189-52-0236,3/14/2019,A,Regular,Male,Electronic accessories,34.8425,731.6925,Cash,7.6
+450-28-2866,1/15/2019,C,VIP,Male,Food and beverages,4.36,91.56,Paid,8.1
+689-16-9784,3/11/2019,C,Regular,Male,Food and beverages,14.031,294.651,Cash,6
+226-71-3580,1/31/2019,C,Regular,Female,Sports and travel,10.6875,224.4375, Cash,9.5
+648-83-1321,1/16/2019,A,VIP,Male,Home and lifestyle,31.78,667.38,Cash,4.3
+896-34-0956,1/26/2019,A,Regular,Male,Fashion accessories,1.066,22.386,Cash,5.9
+559-61-5987,1/14/2019,B,Regular,Female,Health and beauty,0.8875,18.6375,Cash,8.6
+846-10-0341,1/6/2019,A,Regular,Female,Fashion accessories,14.8995,,Cash,6.8
+636-17-0325,2/25/2019,B,Regular,Male,Health and beauty,12.514,262.794,Cash,9.5
+307-83-9164,1/25/2019,A,VIP,Male,Home and lifestyle,12.002,252.042,Cash,4.5
+729-06-2010,1/6/2019,B,VIP,Male,Health and beauty,36.2115,760.4415,Cash,9.2
+642-61-4706,3/30/2019,B,VIP,Male,Food and beverages,9.34,196.14,Cash,5.5
+120-06-4233,3/12/2019,C,Regular,Male,Electronic accessories,9.183,192.843,Cash,9.3
+529-56-3974,3/9/2019,B,VIP,Male,Electronic accessories,5.102,107.142,Cash,6.8
+322-02-2271,2/3/2019,B,Regular,Female,Sports and travel,6.4455,135.3555,Cash,9.3
+886-54-6089,1/15/2019,A,Regular,Female,Home and lifestyle,3.429,,Cash,7.7
+441-94-7118,2/4/2019,A,VIP,Male,Electronic accessories,3.5975,75.5475,Cash,7.3
+714-02-3114,2/21/2019,C,Regular,Female,Sports and travel,9.88,207.48,Cash,7.7
+704-11-6354,1/6/2019,A,VIP,Male,Home and lifestyle,23.56,494.76,Cash,8.9
+544-55-9589,1/28/2019,B,VIP,Female,Electronic accessories,10.715,225.015,Cash,6.2
+866-05-7563,2/9/2019,B,VIP,Female,Electronic accessories,12.21,256.41,Cash,
+360-39-5055,3/9/2019,C,VIP,Male,Sports and travel,12.2275,256.7775,Cash,6.6
+605-72-4132,2/27/2019,C,Regular,Female,Food and beverages,37.788,793.548,Cash,9.1
+490-29-1201,1/6/2019,A,Regular,Female,Sports and travel,0.767,16.107,Cash,6.5
+725-32-9708,1/4/2019,B,VIP,Female,Fashion accessories,13.742,288.582,Cash,4.1
+274-05-5470,2/23/2019,A,VIP,Female,Food and beverages,14.694,308.574,Cash,6
+563-91-7120,3/8/2019,A,Regular,Female,Fashion accessories,15.4425,324.2925,Cash,6.7
+748-45-2862,3/7/2019,A,VIP,Female,Home and lifestyle,5.662,118.902,Cash,8.2
+725-96-3778,1/20/2019,C,VIP,Female,Home and lifestyle,35.7,749.7,Cash,4.7
+816-72-8853,1/29/2019,A,VIP,Female,Sports and travel,6.9825,146.6325,Cash,5.9
+389-25-3394,2/17/2019,C,Regular,Male,Electronic accessories,2.9525,62.0025,Cash,9.4
+560-49-6611,2/7/2019,A,VIP,Female,Sports and travel,2.279,47.859,Cash,9.8
+333-23-2632,3/28/2019,A,VIP,Male,Health and beauty,3.528,74.088,Cash,4.2
+390-17-5806,2/2/2019,C,VIP,Female,Food and beverages,1.921,40.341,Cash,8.6
+452-04-8808,1/26/2019,B,Regular,Male,Electronic accessories,30.478,640.038,Cash,5.5
+770-42-8960,1/1/2019,B,Regular,Male,Food and beverages,8.448,177.408,Cash,6.3
+815-11-1168,3/9/2019,A,VIP,Male,Food and beverages,24.945,523.845,Cash,5.4
+399-46-5918,2/28/2019,C,Regular,Female,Electronic accessories,34.392,722.232,Paid,8.2
+692-27-8933,2/24/2019,B,Regular,Female,Sports and travel,17.385,365.085,Cash,5.2
+401-18-8016,1/21/2019,B,VIP,Female,Sports and travel,4.9065,103.0365,Cash,8.9
+733-29-1227,3/23/2019,C,Regular,Male,Home and lifestyle,19.4635,408.7335,Cash,8.5
+727-02-1313,2/9/2019,A,VIP,Male,Food and beverages,1.592,33.432,Cash,7.7
+891-58-8335,3/11/2019,B,VIP,Female,Sports and travel,10.3635,217.6335,Cash,6.5
+389-70-2397,2/21/2019,C,Regular,Female,Health and beauty,20.915,439.215,Cash,7.2
+227-78-1148,2/15/2019,B,Regular,Female,Fashion accessories,25.494,535.374,Cash,8.4
+859-71-0933,1/16/2019,C,VIP,Female,Sports and travel,1.549,32.529,Cash,6.3
+676-39-6028,3/30/2019,A,VIP,Female,Electronic accessories,16.11,338.31,Paid,6.6
+651-88-7328,1/1/2019,A,Regular,Female,Fashion accessories,29.583,621.243,Cash,7.7
+574-31-8277,3/20/2019,B,VIP,Male,Fashion accessories,1.6815,35.3115,Cash,5.6
+744-82-9138,2/7/2019,C,Regular,Male,Fashion accessories,8.613,180.873,Cash,8.2
+660-29-7083,1/15/2019,C,Regular,Male,Electronic accessories,27.935,586.635,Cash,5.8
+538-22-0304,3/24/2019,C,Regular,Male,Electronic accessories,32.475,681.975,Cash,5.2
+677-11-0152,1/16/2019,C,Regular,Female,Food and beverages,41.967,881.307,Cash,8.8
+531-80-1784,3/28/2019,A,Regular,Male,Electronic accessories,9.107,191.247,Cash,5.1
+301-11-9629,1/15/2019,A,Regular,Female,Sports and travel,6.685,140.385,Cash,9.7
+551-21-3069,2/1/2019,C,Regular,Female,Electronic accessories,10.3815,218.0115,Cash,
+742-04-5161,2/3/2019,A,VIP,Male,Home and lifestyle,36.39,764.19,Cash,7.3
+276-75-6884,3/4/2019,A,Regular,Female,Health and beauty,10.3065,216.4365,Cash,8.7
+132-23-6451,1/4/2019,A,VIP,Male,Health and beauty,5.2425,110.0925,Cash,7.8
+390-31-6381,1/7/2019,C,Regular,Male,Food and beverages,4.083,85.743,Cash,7.3
+797-88-0493,3/26/2019,A,Regular,Female,Health and beauty,12.854,269.934,Cash,7.7
+244-08-0162,1/2/2019,B,Regular,Female,Health and beauty,17.105,359.205,Cash,5.1
+418-05-0656,2/2/2019,B,Regular,Female,Fashion accessories,8.946,187.866,Cash,7.1
+868-52-7573,1/14/2019,B,Regular,Female,Food and beverages,24.9225,523.3725,Cash,9.9
+533-66-5566,1/12/2019,B,Regular,Female,Home and lifestyle,17.8745,375.3645,Cash,7
+162-65-8559,1/21/2019,C,VIP,Male,Food and beverages,3.449,72.429,Cash,4.8
+784-21-9238,2/7/2019,C,VIP,Male,Sports and travel,0.5085,10.6785,Cash,5.9
+325-90-8763,1/27/2019,C,VIP,Female,Electronic accessories,23.285,488.985,Cash,7.6
+711-31-1234,3/16/2019,B,Regular,Female,Electronic accessories,19.128,401.688,Cash,7.9
+871-39-9221,2/9/2019,C,Regular,Female,Electronic accessories,3.735,78.435,Cash,4.1
+578-80-7669,3/16/2019,B,Regular,Male,Sports and travel,3.7485,78.7185,Cash,5.6
+640-48-5028,3/2/2019,B,VIP,Female,Home and lifestyle,39.7755,835.2855,Cash,6.3
+382-25-8917,1/29/2019,C,Regular,Male,Fashion accessories,12.624,265.104,Cash,8.9
+318-68-5053,2/27/2019,B,Regular,Female,Health and beauty,23.097,485.037,Cash,6.1
+430-60-3493,2/3/2019,A,VIP,Female,Home and lifestyle,33.208,697.368,Cash,4.2
+468-99-7231,3/3/2019,C,Regular,Female,Home and lifestyle,17.604,369.684,Cash,8.8
+459-45-2396,2/25/2019,A,VIP,Female,Food and beverages,14.94,313.74,Cash,5.8
+468-88-0009,3/24/2019,A,VIP,Male,Home and lifestyle,13.188,276.948,Cash,6
+628-90-8624,3/14/2019,B,VIP,Male,Health and beauty,41.29,867.09,Cash,5
+299-46-1805,1/15/2019,B,VIP,Female,Sports and travel,28.116,590.436,Cash,4.5
+212-62-1842,3/28/2019,A,Regular,Male,Food and beverages,17.478,367.038,Cash,9.9
+122-61-9553,3/14/2019,C,Regular,Female,Electronic accessories,23.094,484.974,Cash,5.6
+565-80-5980,1/23/2019,C,VIP,Female,Home and lifestyle,9.476,198.996,Cash,7.1
+760-54-1821,3/15/2019,B,Regular,Male,Home and lifestyle,6.1155,128.4255,Cash,5.8
+829-34-3910,3/29/2019,A,Regular,Female,Health and beauty,35.69,749.49,Cash,5.7
+526-86-8552,1/7/2019,C,VIP,Female,Home and lifestyle,10.91,229.11,Cash,7.1
+213-72-6612,3/20/2019,A,Regular,Male,Food and beverages,4.325,90.825,Cash,6.2
+286-43-6208,3/16/2019,C,Regular,Female,Food and beverages,39.51,829.71,Cash,9.2
+689-05-1884,3/4/2019,A,VIP,Male,Health and beauty,24.315,510.615,Cash,8.8
+382-03-4532,2/2/2019,A,VIP,Female,Health and beauty,0.9165,19.2465,Cash,4.3
+135-13-8269,1/26/2019,B,VIP,Female,Food and beverages,7.888,165.648,Cash,9.1
+504-35-8843,1/2/2019,A,Regular,Male,Sports and travel,2.1235,44.5935,Cash,5.7
+725-54-0677,3/2/2019,C,VIP,Male,Health and beauty,29.96,629.16,Cash,5.3
+809-46-1866,1/23/2019,A,Regular,Male,Health and beauty,11.63,244.23,Cash,8.4
+430-02-3888,2/7/2019,B,Regular,Male,Electronic accessories,13.806,289.926,Cash,7.1
+340-21-9136,1/25/2019,A,VIP,Female,Sports and travel,8.01,168.21,Cash,9.7
+862-59-8517,1/27/2019,C,Regular,Female,Food and beverages,27.072,568.512,Cash,6.2
+796-32-9050,1/19/2019,A,Regular,Male,Food and beverages,15.384,323.064,Cash,
+443-82-0585,2/1/2019,A,VIP,Female,Health and beauty,15.536,,Cash,8.4
+211-05-0490,3/3/2019,C,VIP,Female,Electronic accessories,12.98,272.58,Cash,7.5
+291-59-1384,2/28/2019,B,Regular,Male,Electronic accessories,3.015,63.315,Cash,6
+632-32-4574,3/20/2019,B,Regular,Male,Sports and travel,30.368,637.728,Cash,5.5
+462-78-5240,3/19/2019,C,Regular,Female,Electronic accessories,2.661,55.881,Cash,
+477-59-2456,1/23/2019,C,Regular,Female,Fashion accessories,15.904,333.984,Cash,9.2
+343-75-9322,1/9/2019,B,VIP,Female,Sports and travel,4.74,99.54,Cash,4.1
+364-34-2972,3/30/2019,C,VIP,Male,Electronic accessories,14.523,304.983,Cash,6.7
+409-49-6995,2/5/2019,C,VIP,Female,Food and beverages,14.181,297.801,Cash,8.8
+234-36-2483,2/15/2019,B,Regular,Male,Health and beauty,17.277,362.817,Cash,5.1
+149-71-6266,1/28/2019,B,VIP,Male,Sports and travel,35.1315,737.7615,Cash,4.5
+428-83-5800,2/9/2019,C,VIP,Female,Food and beverages,3.162,66.402,Cash,7.3
+649-29-6775,2/8/2019,B,Regular,Male,Fashion accessories,1.676,,Cash,6.7
+530-90-9855,1/1/2019,A,VIP,Male,Home and lifestyle,19.036,,Cash,5.7
+201-86-2184,2/2/2019,B,VIP,Female,Electronic accessories,9.191,193.011,Cash,9.9
+877-22-3308,3/13/2019,A,VIP,Male,Health and beauty,7.935,166.635, Cash,5.8
+717-96-4189,2/2/2019,C,Regular,Female,Electronic accessories,10.647,223.587,Cash,4.1
+541-08-3113,2/2/2019,C,Regular,Male,Food and beverages,26.388,554.148,Cash,8.4
