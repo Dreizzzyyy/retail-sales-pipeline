@@ -1,29 +1,68 @@
-# Retail sales ETL with Python and SQLite
+# Retail Sales ETL Pipeline
 
-A store manager comparing three branches has two sales files, two duplicate
-rows and 21 invoices with missing totals. This Python pipeline uses pandas
-to reconcile cash and electronic payments, then loads one row per accepted
-invoice into SQLite for seven SQL reports.
+**Python · Pandas · SQL · SQLite · Pytest**
 
-## How missing totals affect the ranking
+This pipeline combines retail transactions from two CSV files, validates
+each invoice and loads the results into SQLite for seven SQL reports
+across three store branches.
 
-**Branch C led sales with 110,568.7065 including tax.** Branch A handled the
-most purchases (340) and finished just 2.6985 ahead of B in sales. Excluding
-invoices with missing totals would have put B in second place.
+## Business Problem
+
+A store manager wants to know which branch recorded the most sales.
+Cash and electronic payments are recorded separately. Duplicate invoices,
+missing totals and inconsistent payment labels can distort the comparison.
+
+## Key Results
+
+| Metric | Result |
+|---|---:|
+| Raw transaction records | 1,002 |
+| Validated invoices | 1,000 |
+| Duplicate copies removed | 2 |
+| Missing totals recovered | 21 |
+| Sales value recovered | 7,995.6030 |
+| Total tax-inclusive sales | 322,966.7490 |
+| SQL reports | 7 |
+
+## Business Insights
+
+### Branch performance
+
+| Branch | Invoices | Tax-inclusive sales |
+|---|---:|---:|
+| 🥇 C | 328 | 110,568.7065 |
+| 🥈 A | 340 | 106,200.3705 |
+| 🥉 B | 332 | 106,197.6720 |
+
+### How data cleaning affected sales rankings
 
 ![Branch sales for January to March 2019. The ranking changes from C, B, A to C, A, B after recovering 21 totals.](docs/branch-ranking.svg)
 
-The 21 recovered totals account for **7,995.6030** of the **322,966.7490**
-in tax-inclusive sales. Both sides of the chart exclude duplicate copies.
+| Rank | Before recovery | After recovery |
+|---:|---|---|
+| 1 | Branch C | Branch C |
+| 2 | Branch B | Branch A ↑ |
+| 3 | Branch A | Branch B ↓ |
+
+Both rankings exclude duplicate copies. The first uses the 979 invoices with
+recorded totals. The second includes all 1,000 validated invoices.
+
+**Key findings**
+
+- Branch C generated the highest sales despite having the fewest transactions.
+- Branch A handled the most purchases, with 340 invoices.
+- Recovering 21 missing totals moved A ahead of B by just 2.6985.
+- Food and beverages led product lines with 56,144.8440 in tax-inclusive sales
+  and an average rating of 7.12 across 173 recorded ratings.
+
+<details>
+<summary>Reproduce the chart from the SQLite database</summary>
 
 | Branch | Invoices | Sales before recovery | Recovered sales | Total sales |
 |:---|---:|---:|---:|---:|
 | C | 328 | 107,686.5510 | 2,882.1555 | 110,568.7065 |
 | A | 340 | 102,295.1055 | 3,905.2650 | 106,200.3705 |
 | B | 332 | 104,989.4895 | 1,208.1825 | 106,197.6720 |
-
-<details>
-<summary>Reproduce the chart from the SQLite database</summary>
 
 After running the pipeline, use this query in `data/clean/retail_sales.db`.
 Divide each sum by 10,000 for display. Sort by `original_units` for the left
@@ -40,6 +79,15 @@ ORDER BY final_units DESC, branch_code;
 ```
 
 </details>
+
+## Technical Highlights
+
+- Automated extraction, transformation and loading of cash and electronic payments.
+- Invoice validation, duplicate removal and conflict detection.
+- Exact monetary sums using decimal arithmetic and scaled integers.
+- Source filenames and line numbers for tracing invoices back to the raw CSVs.
+- Transactional database loading with rollback on failed inserts.
+- Automated tests for data integrity and repeatable loads.
 
 ## Data quality checks
 
@@ -109,9 +157,6 @@ Each run expects both files for the entire reporting period.
 | Which product line led sales in each branch, with ties settled alphabetically? | [Top product line](sql/top_product_line_by_branch.sql) |
 | How did the average tax-inclusive invoice compare for VIP and Regular purchases? | [Average invoice value](sql/average_invoice_by_customer_type.sql) |
 | Which invoices received a recorded rating below 5? | [Low-rated invoices](sql/low_rated_invoices.sql) |
-
-Food and beverages led product lines with 56,144.8440 in tax-inclusive sales
-and an average rating of 7.12 across 173 recorded ratings.
 
 ## Tests
 
