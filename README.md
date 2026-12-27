@@ -116,20 +116,62 @@ The complete workflow is coordinated by `main.py`, which executes cleaning, data
 
 </details>
 
-## Dataset source and modifications
+## Dataset and data quality
 
-The two practice files were adapted from
-[supermarket_sales.csv in deepakorani/Supermarket-Sales-Kaggle-Dataset](https://github.com/deepakorani/Supermarket-Sales-Kaggle-Dataset/blob/main/supermarket_sales.csv).
-The data was split by payment type into `cash_sales.csv` for cash purchases
-and `electronic_payments.csv` for credit card and e-wallet purchases.
+### Dataset source
 
-Cleaning problems were added deliberately. Each file has one exact duplicate
-row. The cash file also has blank totals and ratings. Payment labels include
-`Paid`, `CC`, and ` Cash` (with a leading space). The pipeline preserves both
-practice files unchanged in `data/raw/`.
+The practice files are adapted from [`supermarket_sales.csv` in deepakorani/Supermarket-Sales-Kaggle-Dataset](https://github.com/deepakorani/Supermarket-Sales-Kaggle-Dataset/blob/0e11461b999b4a773ad05baf3b29ca7ccd33eca9/supermarket_sales.csv). The source contains 1,000 invoices and 17 columns. Each accepted invoice represents one purchase. The files contain no customer ID, so the reports cannot count distinct shoppers.
 
-Each accepted row represents one invoice. The files contain no customer ID,
-so the reports count invoices.
+### Dataset preparation
+
+The two practice files retain 10 of the 17 source columns and group purchases by payment method. The customer labels changed from `Member` to `VIP` and from `Normal` to `Regular`.
+
+Duplicate rows, missing totals, blank ratings, and inconsistent payment labels were added deliberately when preparing the practice files. [`main.py`](main.py) starts with those files and leaves them unchanged.
+
+### Raw data overview
+
+Both files cover January 1 through March 30, 2019, across branches A, B, and C. No invoice ID appears in both files.
+
+| Input file | Payment methods | Raw rows | Unique invoices |
+|---|---|---:|---:|
+| [`cash_sales.csv`](data/raw/cash_sales.csv) | Cash | 345 | 344 |
+| [`electronic_payments.csv`](data/raw/electronic_payments.csv) | Credit card and e-wallet | 657 | 656 |
+| **Total** | | **1,002** | **1,000** |
+
+<details>
+<summary>Data dictionary for all 10 input columns</summary>
+
+| Column | Meaning | Format or expected values |
+|---|---|---|
+| `Invoice ID` | Purchase identifier | Three groups of 3, 2, and 4 digits, such as `849-09-3807` |
+| `Date` | Purchase date | Month/day/year |
+| `Branch` | Store code | `A`, `B`, or `C` |
+| `Customer type` | Customer category | `VIP` or `Regular` |
+| `Gender` | Gender recorded in the dataset | `Female` or `Male` |
+| `Product line` | Merchandise category | One of six categories, such as `Fashion accessories` |
+| `Tax 5%` | Tax charged on the purchase | Positive decimal amount |
+| `Total` | Invoice amount including tax | Positive decimal amount, blank on some cash records |
+| `Payment` | Payment method | `Cash`, `Credit card`, or `Ewallet` after cleaning |
+| `Rating` | Recorded customer score | 1 through 10, or blank if no score was recorded |
+
+</details>
+
+### Data quality assessment
+
+After [local setup](#local-setup), run [`Profile_raw.py`](src/Profile_raw.py) separately from the project root to inspect the inputs before cleaning.
+
+```bash
+.venv/bin/python src/Profile_raw.py
+```
+
+| Issue | Observed in the raw files | Potential impact |
+|---|---|---|
+| Exact duplicates | One extra copy per file | Counting a purchase twice inflates sales. |
+| Missing totals | 22 cash rows | Skipping these purchases understates sales. |
+| Missing ratings | 8 cash rows | Treating blanks as zero lowers average ratings. |
+| Inconsistent payment labels | 32 rows (10 `Paid`, 10 `Cash` with a leading space, and 12 `CC`) | Grouping by raw labels splits a single payment method across categories. |
+
+**Why do 22 blank totals lead to 21 recoveries?** Cash invoice `849-09-3807` appears on [line 184](data/raw/cash_sales.csv?plain=1#L184) and [line 224](data/raw/cash_sales.csv?plain=1#L224) with the same blank total. Removing the extra copy leaves 21 distinct invoices with missing totals.
 
 ## Local setup
 
