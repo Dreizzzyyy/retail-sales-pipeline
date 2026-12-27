@@ -276,6 +276,56 @@ Record counts reflect the supplied practice dataset.
 
 [View the complete SQL schema](sql/schema.sql)
 
+## Data Validation and Reconciliation
+
+Before loading invoices into SQLite, the pipeline validates transaction details, checks financial consistency and accounts for every input row. These safeguards help prevent inaccurate sales figures, misleading rating averages and unexpected record loss.
+
+### Validation Rules
+
+Each invoice must pass ten validation checks across six areas before it can be accepted.
+
+| Validation area | Acceptance criteria | Business purpose |
+|---|---|---|
+| Invoice ID | Matches the `000-00-0000` format | Maintain consistent transaction identification |
+| Transaction date | Represents a valid calendar date | Support accurate monthly sales reporting |
+| Invoice total | Greater than zero | Prevent invalid sales amounts from entering reports |
+| Tax consistency | Total equals tax × 21 | Detect inconsistencies between recorded tax and invoice totals |
+| Customer rating | Blank or numeric between 1 and 10 | Retain valid sales without distorting rating averages |
+| Categorical fields | Branch, customer type, gender, payment method and product line match predefined values | Maintain consistent grouping across business reports |
+
+### Row Reconciliation
+
+The pipeline reads 345 rows from `cash_sales.csv` and 657 rows from `electronic_payments.csv`, producing **1,002 input records**.
+
+After removing duplicate copies, the pipeline separates invoices with conflicting details from records that fail validation. Every input row must belong to one of four outcomes.
+
+| Outcome | Rows | Handling |
+|---|---:|---|
+| Accepted invoices | 1,000 | Written to `accepted_sales.csv` for SQLite loading |
+| Duplicate copies | 2 | Removed to prevent double counting |
+| Rejected records | 0 | Written to `rejected_rows.csv` with the failed validation checks |
+| Invoice conflicts | 0 | Written to `review_conflicts.csv` with source details and a reason for review |
+| **Total accounted for** | **1,002** | **Matches the original input count** |
+
+### Reconciliation Checkpoint
+
+The pipeline compares the original input count against the sum of all four outcomes.
+
+```text
+Raw records = Accepted + Duplicates + Rejected + Conflicts
+
+      1,002 = 1,000    + 2          + 0        + 0
+```
+
+If the counts differ, the pipeline raises a `ValueError` and stops before loading invoices into SQLite.
+
+Among the 1,000 accepted invoices, **21 missing totals were recovered** using the verified tax relationship. Eight invoices retained a missing rating, leaving **992 recorded ratings** available for analysis.
+
+> [!IMPORTANT]
+> All 1,002 input records were accounted for, with no unexplained record loss. Only the 1,000 accepted invoices were loaded into SQLite.
+
+[View the validation implementation](src/Clean_sales.py#L127-L207) · [Explore the detailed pipeline walkthrough](docs/pipeline-walkthrough.md#phase-6--data-validation)
+
 ## Local setup
 
 Use Python 3.10 or later on Ubuntu/WSL. Python's SQLite library must
@@ -304,23 +354,6 @@ With the supplied practice files, the load summary reads
 The pipeline writes the SQLite database to `data/clean/retail_sales.db`,
 prints six summary reports in the terminal, and saves invoices with a
 recorded rating below 5 to `data/clean/low_rated_invoices.csv`.
-
-## Verified row counts
-
-The pipeline read 345 rows from `cash_sales.csv` and 657 from
-`electronic_payments.csv`, for 1,002 input rows.
-
-| Outcome | Rows |
-|---|---:|
-| Accepted and loaded into SQLite | 1,000 |
-| Duplicate copies removed | 2 |
-| Rejected for invalid values | 0 |
-| Sent for invoice ID conflict review | 0 |
-| **Total accounted for** | **1,002** |
-
-Each input file contained one duplicate copy. Among the 1,000 accepted
-invoices, 21 had a missing total recovered from verified tax data.
-Eight had a missing rating, leaving 992 observed ratings.
 
 ## SQL reports
 
