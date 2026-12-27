@@ -173,6 +173,49 @@ After [local setup](#local-setup), run [`Profile_raw.py`](src/Profile_raw.py) se
 
 **Why do 22 blank totals lead to 21 recoveries?** Cash invoice `849-09-3807` appears on [line 184](data/raw/cash_sales.csv?plain=1#L184) and [line 224](data/raw/cash_sales.csv?plain=1#L224) with the same blank total. Removing the extra copy leaves 21 distinct invoices with missing totals.
 
+## Pipeline Walkthrough
+
+How does a duplicated invoice with a missing sales total become a validated database record?
+
+Invoice `849-09-3807` demonstrates how the pipeline handles duplicate removal, missing-value recovery, monetary precision, and data traceability.
+
+### Following an invoice through the pipeline
+
+| Processing stage | Result |
+|---|---|
+| Source file | `cash_sales.csv` |
+| Original records | [Line 184](data/raw/cash_sales.csv?plain=1#L184) and [Line 224](data/raw/cash_sales.csv?plain=1#L224) |
+| Branch | A |
+| Original invoice total | Missing |
+| Recorded tax | 30.919 |
+| Duplicate removal | One record retained |
+| Recovered total | 649.2990 |
+| SQLite stored value | `6492990` |
+| Recovery flag | `total_recovered = 1` |
+| Reporting | Counted once in Branch A's sales |
+
+### How the missing total was recovered
+
+The pipeline verified the relationship between tax and total amounts across 979 complete invoices before recovering missing values.
+
+At a 5% tax rate, the pre-tax amount is 20 times the recorded tax.
+
+```text
+Recorded tax          = 30.919
+Pre-tax amount        = 30.919 × 20
+                      = 618.380
+
+Total including tax   = 618.380 + 30.919
+                      = 649.299
+```
+
+The loader stores the amount in ten-thousandths of a currency unit to preserve monetary precision. It also retains the original source filename and line number so the transaction can be traced back to the raw dataset.
+
+> [!TIP]
+> **Processing checkpoint**
+>
+> Two raw records became one validated invoice, contributing exactly 649.2990 to Branch A's reported sales.
+
 ## Local setup
 
 Use Python 3.10 or later on Ubuntu/WSL. Python's SQLite library must
