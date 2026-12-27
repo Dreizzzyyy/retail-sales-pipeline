@@ -67,7 +67,7 @@ Counting that payment twice would have raised Branch B’s sales to **107,220.16
 
 ## Pipeline Architecture
 
-This project implements a local batch ETL pipeline using Python, pandas, and SQLite. It processes raw retail sales files, validates invoice records, and generates SQL reports for business analysis.
+This project implements a local ETL pipeline using Python, pandas, and SQLite. It processes raw retail sales files, validates invoice records, and generates SQL reports for business analysis.
 
 The diagram below uses the Bronze, Silver, and Gold terminology from the [Medallion Architecture pattern](https://docs.databricks.com/aws/en/lakehouse/medallion) to illustrate how data quality and usability improve throughout the pipeline.
 
