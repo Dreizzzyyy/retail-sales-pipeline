@@ -327,3 +327,278 @@ Recovered invoices still go through the [same validation checks](../src/Clean_sa
 > **Observed with the supplied files.** All 979 complete invoices matched the formula, including 323 cash and 656 electronic payments. The cleaner recovered **all 21 blank totals**, each in the cash file. A separate sum of those 21 recovered amounts gives **7,995.6030** in sales including tax.
 >
 > The [recovery unit test](../tests/test_money_rules.py#L7-L19) supplies a tax of `5` with verification enabled and checks for a total of `105` and a true recovery flag.
+
+## Phase 6 — Data validation
+
+### 6.1 Objective
+
+Check each invoice against ten rules and record the result of each check. These flags let the cleaner explain why a row failed, even when several fields are wrong.
+
+### 6.2 Why missing values need different rules
+
+A blank rating leaves the sale amount intact. A missing total that Phase 5 could not recover leaves the sale amount unknown. The first invoice can still contribute to sales. The second fails validation.
+
+### 6.3 The ten checks
+
+The cleaner sets [the date flag during conversion](../src/Clean_sales.py#L93-L95) and [the other nine flags after recovery](../src/Clean_sales.py#L132-L149).
+
+| Flag | What passes |
+|---|---|
+| `invoice_id_valid` | Three digits, a hyphen, two digits, a hyphen, and four digits |
+| `date_valid` | A date that parses in month/day/year order |
+| `total_valid` | A present total greater than zero |
+| `tax_total_valid` | Both amounts are present and the total equals exactly 21 times the tax |
+| `rating_valid` | A blank rating or a numeric score from 1 through 10 |
+| `branch_valid` | `A`, `B`, or `C` |
+| `customer_type_valid` | `Regular` or `VIP` |
+| `gender_valid` | `Female` or `Male` |
+| `payment_valid` | `Cash`, `Credit card`, or `Ewallet` |
+| `product_line_valid` | One of the [six product lines](../src/Clean_sales.py#L60-L63) |
+
+### 6.4 Invoice IDs and dates
+
+The [ID check](../src/Clean_sales.py#L36-L39) matches the entire string. The [date parser](../src/Clean_sales.py#L44-L45) checks whether the date exists. For [cash invoice `849-09-3807`](../data/raw/cash_sales.csv?plain=1#L184), the ID matches the pattern and `2/18/2019` parses as `2019-02-18`. Phase 7 checks whether another row uses that ID.
+
+### 6.5 Financial validation
+
+[Two checks](../src/Clean_sales.py#L47-L52) apply to every invoice, including recovered ones. The recovered total of `649.299` passes both because it is positive and equals `30.919 × 21`. A positive total that disagrees with the tax fails the second check.
+
+### 6.6 Missing and invalid ratings
+
+The [rating rule](../src/rating_rules.py#L3-L5) uses the conversion error flag from Phase 4 to distinguish an omitted score from unreadable text.
+
+```python
+def valid_rating(values, parse_errors):
+    in_range = values.between(1, 10)
+    return (~parse_errors) & (values.isna() | in_range)
+```
+
+Invoice [`749-81-8133`](../data/raw/cash_sales.csv?plain=1#L19) has a blank rating. Its sale of `397.614` counts toward sales, and it contributes no score to the average. The [rating tests](../tests/test_rating_rules.py#L5-L26) show that a blank passes and a score of `11` fails.
+
+### 6.7 Categorical validation
+
+The cleaner [checks membership](../src/Clean_sales.py#L41-L42) in the [allowed labels](../src/Clean_sales.py#L55-L64) for five fields. Payment standardization happens first, so the electronic file's `CC` is checked as `Credit card`.
+
+### 6.8 From flags to acceptance
+
+The cleaner waits until it has combined both files, removed additional copies, and set conflicting invoices aside. It then [requires all ten flags to pass](../src/Clean_sales.py#L173-L181) on each remaining row.
+
+```python
+passes_all = remaining_sales[rule_columns].all(axis=1)
+accepted = remaining_sales.loc[passes_all].copy()
+rejected = remaining_sales.loc[~passes_all].copy()
+```
+
+For each rejected row, the cleaner [lists every failed check](../src/Clean_sales.py#L183-L193) in the `reason` column.
+
+### 6.9 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** All 344 cash and 656 electronic invoices passed all ten checks. Of these 1,000 invoices, **992 had recorded ratings** and eight had blank ratings.
+
+## Phase 7 — Combining files and flagging invoice conflicts
+
+### 7.1 Objective
+
+Bring cash and electronic payments into one table. Keep one copy of each identical record and preserve competing versions of an invoice for review.
+
+### 7.2 Combining the files
+
+The two files share the same columns. [`pd.concat()`](../src/Clean_sales.py#L151-L153) stacks their rows and assigns a new index. The original `source_file` and `source_row` columns still identify each record.
+
+```python
+batches = [batch for _, batch, _ in prepared_files]
+all_sales = pd.concat(batches, ignore_index=True)
+```
+
+### 7.3 Checking for copies across files
+
+Phase 3 compared rows within each file. The [second duplicate check](../src/Clean_sales.py#L155-L161) can catch a sale that appears in both files.
+
+```python
+cross_file_copies = all_sales.duplicated(subset=invoice_fields, keep="first")
+```
+
+The comparison uses the ten business fields, including the standardized payment label and the original tax and total text. It excludes the source location, calculated amounts, and validation flags. The first matching row stays in the table.
+
+### 7.4 When the same ID has different details
+
+After exact copies are removed, the [conflict check](../src/invoice_rules.py#L1-L4) flags **every occurrence** of a repeated, correctly formatted ID. This prevents file order from deciding which version of a sale to keep.
+
+```python
+def find_invoice_conflicts(sales):
+    repeated = sales["invoice_id"].duplicated(keep=False)
+    conflicts = repeated & sales["invoice_id_valid"]
+    return repeated, conflicts
+```
+
+| Case | How the cleaner handles it |
+|---|---|
+| All ten business fields match | Keep the first row and count the rest as copies. |
+| A valid ID repeats with different details | Send all versions to conflict review. |
+| A malformed ID repeats with different details | Leave the rows for validation, where the ID check fails. |
+
+In the [conflict unit test](../tests/test_invoice_rules.py#L5-L15), invoice `123-45-6789` appears under branches A and B. Both versions are flagged. This example comes from the test fixture.
+
+### 7.5 Where each row goes
+
+The cleaner [separates conflicts first](../src/Clean_sales.py#L163-L170), then applies the ten validation flags to the remaining rows. All three exports go under `data/clean/`.
+
+| File | Contents |
+|---|---|
+| `review_conflicts.csv` | Competing versions with source locations and a conflict reason |
+| `rejected_rows.csv` | Rows that failed validation, with the failed checks listed |
+| `accepted_sales.csv` | Validated invoices, written after the row count balances in Phase 8 |
+
+### 7.6 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** Combining the files produced **1,000 rows**. The cleaner found no additional copies, repeated IDs, or rejected rows. Both review files contained only their headers. Invoice `849-09-3807` appeared once, linked to line 184 of the cash file.
+
+## Phase 8 — Row reconciliation
+
+### 8.1 Objective
+
+Account for every input row before writing the file that SQLite will load. The cleaner counts removed copies alongside accepted, rejected, and conflicting rows.
+
+### 8.2 Balancing the counts
+
+The [reconciliation check](../src/Clean_sales.py#L195-L200) adds the copies removed in Phases 3 and 7. It then compares all four outcomes with the number of data rows read from the two CSVs.
+
+```python
+duplicate_copies = within_file_copies + cross_file_copies.sum()
+accounted = len(accepted) + duplicate_copies + len(rejected) + len(conflicts)
+print(f"Raw rows: {raw_rows} | Accounted for: {accounted}")
+
+if accounted != raw_rows:
+    raise ValueError(f"Row count mismatch: input {raw_rows}, accounted for {accounted}")
+```
+
+| Outcome | Rows | How they were counted |
+|---|---:|---|
+| Accepted | 1,000 | Passed all ten checks after conflict handling |
+| Duplicate copies | 2 | One from each file, zero additional copies after combining |
+| Rejected | 0 | Failed one or more validation checks |
+| Conflicts | 0 | Set aside for review because a valid invoice ID repeated |
+| **Accounted for** | **1,002** | **345 cash rows + 657 electronic rows** |
+
+The 21 recovered totals are already part of the accepted count. Recovery fills a field on an existing invoice.
+
+### 8.3 What happens if the counts differ?
+
+A mismatch raises `ValueError` before the cleaner [writes the accepted export](../src/Clean_sales.py#L202-L207). Because [`main.py` runs the cleaner with `check=True`](../main.py#L17-L29), a failed cleaning process stops that run before the SQLite load. The conflict and rejection files are written earlier in the cleaning process.
+
+### 8.4 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** The cleaner printed `Raw rows: 1002 | Accounted for: 1002` and wrote 1,000 records to `data/clean/accepted_sales.csv`.
+>
+> This check balances row counts. It cannot detect an incorrect amount or a missing row offset by an extra row.
+
+## Phase 9 — Loading invoices into SQLite
+
+### 9.1 Objective
+
+Replace the previous set of sales with the current accepted invoices. Each row in the `sales` table represents one invoice and retains its original file and line number.
+
+### 9.2 Preparing the accepted rows
+
+The [loader](../src/load_sales.py#L14-L36) reads `data/clean/accepted_sales.csv` and prepares all rows before opening `data/clean/retail_sales.db`. It maps `branch` to `branch_code`, converts blank ratings to Python `None` (SQL `NULL`), and stores the recovery flag as `1` or `0`.
+
+### 9.3 Storing money as integers
+
+One stored unit represents **0.0001** of a currency unit. This lets SQLite sum whole numbers while preserving four decimal places. [`to_money_units()`](../src/load_sales.py#L8-L12) raises an error if scaling would leave a fractional unit.
+
+```python
+def to_money_units(amount):
+    scaled = amount * 10_000
+    if scaled != scaled.to_integral_value():
+        raise ValueError(f"Amount exceeds four decimal places: {amount}")
+    return int(scaled)
+```
+
+For invoice `849-09-3807`, the [source tax](../data/raw/cash_sales.csv?plain=1#L184) and the recovered total become the following database values.
+
+| Accepted CSV field | CSV value | SQLite column | Stored value |
+|---|---:|---|---:|
+| `tax_5_percent_value` | 30.919 | `tax_units` | 309190 |
+| `total_value` | 649.299 | `total_units` | 6492990 |
+| `total_recovered` | `True` | `total_recovered` | 1 |
+| `source_row` | 184 | `source_row` | 184 |
+
+### 9.4 Database constraints
+
+The loader [enables foreign keys and runs the schema](../src/load_sales.py#L38-L46). The [schema](../sql/schema.sql#L1-L23) creates the tables if needed and inserts any missing branch codes from A, B, and C.
+
+- `branches.branch_code` identifies a branch. Each sale must reference an existing branch.
+- `sales.invoice_id` is the primary key, so a second row with the same ID cannot be inserted.
+- The `STRICT` sales table checks positive tax, the tax-to-total relationship, the rating range when present, the recovery flag, and the source line number.
+
+### 9.5 Replacing sales in one transaction
+
+The loader [deletes existing sales and inserts the prepared rows](../src/load_sales.py#L48-L52) in one transaction using a [parameterized insert](../sql/insert_sale.sql).
+
+```python
+with connection:
+    connection.execute("DELETE FROM sales")
+    connection.executemany(insert_sql, sale_rows)
+```
+
+If an insert raises an error, SQLite rolls back the replacement and preserves the previous sales. A successful load replaces the **entire** sales table. An invoice missing from a later input also disappears from the table after that load.
+
+### 9.6 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** The [load summary](../src/load_sales.py#L54-L57) reported **1,000 invoices** totaling **322,966.7490** including tax. A separate check of the database found 21 recovery flags set to `1` and 992 recorded ratings.
+>
+> The [rerun test](../tests/test_safe_rerun.py#L11-L32) loads one sample invoice twice into a temporary database. After each run it checks that the table contains one row totaling 1,050,000 stored units.
+
+## Phase 10 — SQL reporting
+
+### 10.1 Objective
+
+Use the accepted invoices to answer seven retail questions. [`main.py`](../main.py#L31-L73) prints six summaries to the terminal and saves the seventh report as a CSV for invoice-level review.
+
+### 10.2 What each query measures
+
+| Query | Calculation | Example from the supplied files |
+|---|---|---|
+| [Sales by branch](../sql/sales_by_branch.sql) | Sum tax-inclusive sales by branch | C led with 110,568.7065 |
+| [Monthly sales](../sql/monthly_sales.sql) | Group by the first seven characters of `sale_date` | January 2019 led with 116,291.8680 |
+| [Product-line sales and ratings](../sql/product_line_sales.sql) | Sum sales, average recorded ratings, and count scores | Food and beverages sold 56,144.8440 with a 7.12 average across 173 ratings |
+| [Payment share](../sql/payment_share_by_branch.sql) | Divide cash and electronic invoice counts by each branch's invoice count | 67.65% of A's 340 invoices were electronic |
+| [Leading product line by branch](../sql/top_product_line_by_branch.sql) | Rank lines by sales within each branch, breaking ties alphabetically | Home and lifestyle led A with 22,417.1955 |
+| [Average invoice by customer type](../sql/average_invoice_by_customer_type.sql) | Average tax-inclusive invoice values for each customer type | VIP averaged 327.79 and Regular averaged 318.12 |
+| [Low-rated invoices](../sql/low_rated_invoices.sql) | Select recorded scores below 5 | 150 invoices qualified |
+
+### 10.3 Following one invoice into branch sales
+
+The [branch query](../sql/sales_by_branch.sql) groups the invoices by branch and adds their stored units.
+
+```sql
+SELECT branch_code, SUM(total_units) AS sales_units
+FROM sales
+GROUP BY branch_code
+ORDER BY sales_units DESC, branch_code;
+```
+
+Invoice `849-09-3807` contributes `6492990` units once to Branch A. [Python divides the sum by 10,000](../main.py#L34-L38) for display. Reading the branch totals alongside the payment report's invoice counts answers the question from the [project overview](../README.md).
+
+| Branch | Invoices | Sales including tax |
+|---|---:|---:|
+| C | 328 | 110,568.7065 |
+| A | 340 | 106,200.3705 |
+| B | 332 | 106,197.6720 |
+
+**Branch A recorded the most purchases.** Branch C sold 4,368.3360 more than A despite recording 12 fewer invoices.
+
+### 10.4 How missing ratings affect the reports
+
+The [product-line query](../sql/product_line_sales.sql#L1-L7) includes every accepted sale in `SUM(total_units)`. Both `AVG(rating)` and `COUNT(rating)` skip `NULL` scores. For example, invoice `749-81-8133` contributes `397.6140` to Fashion accessories sales while leaving its rating average and count unchanged.
+
+The [low-rating query](../sql/low_rated_invoices.sql#L1-L4) also skips missing scores. It orders qualifying invoices by rating and then invoice ID. [pandas writes the results](../main.py#L69-L73) to `data/clean/low_rated_invoices.csv` with the ID, date, branch, product line, and rating.
+
+### 10.5 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** The six terminal summaries and the 150-row CSV were produced. Adding the three displayed branch totals separately gives **322,966.7490**, matching the SQLite load summary. This comparison checks agreement between two outputs from the same database.
