@@ -14,7 +14,7 @@ This Python pipeline uses pandas to combine cash and electronic sales from two p
 |:----------:|:---------------:|:------------------------:|:-----------:|
 | 1,002 | 1,000 | 21 | 7 |
 
-[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-architecture) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup) · [Testing](#run-the-tests)
+[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-architecture) · [Walkthrough](docs/pipeline-walkthrough.md) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup) · [Testing](#run-the-tests)
 
 ## Business problem
 
@@ -215,6 +215,8 @@ The loader stores the amount in ten-thousandths of a currency unit to preserve m
 > **Processing checkpoint**
 >
 > Two raw records became one validated invoice, contributing exactly 649.2990 to Branch A's reported sales.
+
+[Follow the code in the pipeline walkthrough](docs/pipeline-walkthrough.md)
 
 ## Local setup
 
