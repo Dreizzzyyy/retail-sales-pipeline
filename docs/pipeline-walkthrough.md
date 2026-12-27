@@ -181,3 +181,71 @@ The line numbers link to the original CSVs. The cleaner removes copies only from
 > **Observed with the supplied files.** Removing two copies left **1,000 of 1,002 rows**. All retained rows kept their original filename and line number. The cash DataFrame now has 21 blank totals instead of 22 because both copies of `849-09-3807` had a blank total.
 >
 > The [invoice conflict test](../tests/test_invoice_rules.py#L5-L15) checks that both versions of a conflicting invoice are flagged. The duplicate counts above come from processing the supplied CSVs.
+
+## Phase 4 — Data type conversion
+
+### 4.1 Objective
+
+Prepare dates, ratings, and monetary values for validation while preserving the original text. A blank total and an unreadable total both produce a missing value, but only the blank can qualify for recovery.
+
+### 4.2 Original data types
+
+The ten input fields enter the cleaner as strings. After removing duplicate copies, the [cleaner normalizes column names](../src/Clean_sales.py#L90-L95) and stores converted values in new columns. For example, `Tax 5%` becomes `tax_5_percent`, and its numeric value goes into `tax_5_percent_value`.
+
+### 4.3 Date parsing and standardization
+
+[`parse_sale_dates()`](../src/Clean_sales.py#L44-L45) reads dates in month/day/year order. Unparseable dates become `NaT` (a missing date), so `date_valid` is false. Valid dates become `YYYY-MM-DD` strings in `sale_date`.
+
+```python
+parsed_date = parse_sale_dates(sales["date"])
+sales["sale_date"] = parsed_date.dt.strftime("%Y-%m-%d")
+sales["date_valid"] = parsed_date.notna()
+```
+
+### 4.4 Rating conversion
+
+The [rating parser](../src/Clean_sales.py#L99-L102) trims whitespace and separates blank scores from failed conversions. The [1–10 range check](../src/rating_rules.py#L3-L5) comes later.
+
+```python
+rating_text = sales["rating"].str.strip()
+blank_rating = rating_text == ""
+sales["rating_value"] = pd.to_numeric(rating_text, errors="coerce")
+sales["rating_parse_error"] = (~blank_rating) & sales["rating_value"].isna()
+```
+
+### 4.5 Monetary conversion using Decimal
+
+The cleaner [applies this function to tax and total](../src/Clean_sales.py#L105-L111). Reading the text directly into `Decimal` preserves the source precision for the tax calculation.
+
+```python
+def parse_money(text):
+    try:
+        amount = Decimal(text)
+    except InvalidOperation:
+        return None
+    return amount if amount.is_finite() else None
+```
+
+### 4.6 Conversion errors and missing values
+
+For invoice [`749-81-8133` on line 19](../data/raw/cash_sales.csv?plain=1#L19), the blank rating becomes `NaN` with `rating_parse_error = False`. Unreadable, nonblank text would set that flag to `True`.
+
+For totals, the [recovery check](../src/Clean_sales.py#L121-L124) requires an empty field after trimming and a positive tax amount. This prevents an unreadable entry from being silently replaced.
+
+### 4.7 Before and after
+
+Cash invoice [`849-09-3807` on line 184](../data/raw/cash_sales.csv?plain=1#L184) still has a missing total at the end of this phase.
+
+| Source field | Original text | Converted field | Value before recovery |
+|---|---|---|---|
+| Date | `2/18/2019` | `sale_date` | `2019-02-18` |
+| Rating | `6.6` | `rating_value` | `6.6` (numeric) |
+| Tax 5% | `30.919` | `tax_5_percent_value` | `Decimal('30.919')` |
+| Total | Blank | `total_value` | `None` |
+
+### 4.8 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** All 1,000 dates parsed successfully. Eight ratings and 21 totals were blank. No nonblank rating, tax, or total failed conversion.
+>
+> **979 invoices** had both tax and total amounts available for comparison, including 323 cash purchases and 656 electronic payments.
