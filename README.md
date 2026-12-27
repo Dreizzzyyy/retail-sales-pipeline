@@ -14,7 +14,7 @@ This Python pipeline uses pandas to combine cash and electronic sales from two p
 |:----------:|:---------------:|:------------------------:|:-----------:|
 | 1,002 | 1,000 | 21 | 7 |
 
-[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-overview) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup) · [Testing](#run-the-tests)
+[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-architecture) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup) · [Testing](#run-the-tests)
 
 ## Business problem
 
@@ -65,6 +65,29 @@ Counting that payment twice would have raised Branch B’s sales to **107,220.16
 
 [Explore all seven SQL reports](#sql-reports)
 
+## Pipeline Architecture
+
+This project implements a local batch ETL pipeline using Python, pandas, and SQLite. It processes raw retail sales files, validates invoice records, and generates SQL reports for business analysis.
+
+The diagram below uses the Bronze, Silver, and Gold terminology from the [Medallion Architecture pattern](https://docs.databricks.com/aws/en/lakehouse/medallion) to illustrate how data quality and usability improve throughout the pipeline.
+
+> [!NOTE]
+> The medallion terminology is used as a conceptual representation of the data flow. The current implementation does not maintain three dedicated storage layers. Raw data remains in CSV files, validated invoices are stored in SQLite, and business reports are generated directly through SQL queries.
+
+![Retail Sales ETL Pipeline](docs/images/retail-sales-etl-pipeline.png)
+
+### How the pipeline maps to the medallion pattern
+
+| Conceptual layer | Purpose | Actual implementation |
+|---|---|---|
+| 🟤 Bronze — Raw | Preserve source data | Original CSV files stored in `data/raw/` |
+| ⚪ Silver — Validated | Clean, standardize and validate records | Python and pandas transformations, accepted invoice exports and SQLite tables |
+| 🟡 Gold — Reporting | Produce business-ready insights | Six SQL reports displayed in the terminal and one CSV report |
+
+The reporting stage queries validated invoices directly from SQLite. Dedicated Gold tables, analytical views, and a separate Bronze ingestion process are outside the current implementation.
+
+The complete workflow is coordinated by `main.py`, which executes cleaning, database loading, and reporting in sequence.
+
 ## Dataset source and modifications
 
 The two practice files were adapted from
@@ -79,29 +102,6 @@ practice files unchanged in `data/raw/`.
 
 Each accepted row represents one invoice. The files contain no customer ID,
 so the reports count invoices.
-
-## Pipeline overview
-
-`main.py` runs the pipeline from raw files through reporting.
-The cleaner counts and removes exact duplicate copies before loading.
-
-```mermaid
-flowchart TD
-    cash["cash_sales.csv"] --> clean["Clean, validate and combine invoices"]
-    electronic["electronic_payments.csv"] --> clean
-
-    clean -->|Accepted| accepted["accepted_sales.csv"]
-    clean -->|Invalid| rejected["rejected_rows.csv"]
-    clean -->|Conflicting IDs| conflicts["review_conflicts.csv"]
-
-    accepted --> db[("SQLite: retail_sales.db")]
-    db --> reports["Run SQL reports"]
-    reports --> terminal["Six reports in the terminal"]
-    reports --> low["low_rated_invoices.csv"]
-```
-
-See the [architecture decisions](docs/architecture.md) for the tax-recovery
-rule, the treatment of missing ratings, and how the SQLite load handles reruns.
 
 ## Local setup
 
