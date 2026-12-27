@@ -71,3 +71,58 @@ All ten business fields match. Only `source_row` differs, which explains why the
 > **Observed with the supplied files.** The cash DataFrame contained 345 rows and the electronic payments DataFrame contained 657. Each had 12 columns, including both tracking fields. All **1,002 input records** retained their original field values, and both CSV files remained unchanged.
 >
 > These counts describe the sample run. The reader does not enforce a fixed row count.
+
+## Phase 2 — Payment standardization
+
+### 2.1 Objective
+
+Give each payment method a consistent label before comparing invoices or calculating payment shares. Keep every row and its source information intact.
+
+### 2.2 Inconsistent labels
+
+The cash file contains three labels for cash purchases. Alongside `Cash`, [line 48](../data/raw/cash_sales.csv?plain=1#L48) has a leading space and [line 53](../data/raw/cash_sales.csv?plain=1#L53) uses `Paid`. In the electronic payments file, [line 18](../data/raw/electronic_payments.csv?plain=1#L18) uses `CC` for a credit card purchase.
+
+### 2.3 Implementation
+
+The [cleaner](../src/Clean_sales.py#L75-L79) passes each file’s `Payment` column and filename to [`standardize_payment()`](../src/payment_rules.py#L1-L7).
+
+```python
+payment_aliases = {
+    "cash_sales.csv": {"Paid": "Cash"},
+    "electronic_payments.csv": {"CC": "Credit card"},
+}
+
+def standardize_payment(values, filename):
+    return values.str.strip().replace(payment_aliases[filename])
+```
+
+### 2.4 How it works
+
+1. `str.strip()` removes leading and trailing whitespace.
+2. `payment_aliases[filename]` selects the replacements for the current file.
+3. `replace()` applies those replacements. The cleaner assigns the result back to `Payment`.
+
+### 2.5 Engineering decisions
+
+**Use the filename as context.** The word `Paid` alone says nothing about the payment method. Only the cash file maps it to `Cash`. Unrecognized labels remain available for [category validation](../src/Clean_sales.py#L146-L149).
+
+**Standardize before comparing rows.** The duplicate check includes `Payment`. A leading space could otherwise make two copies of the same invoice look different.
+
+### 2.6 Before and after
+
+| Payment label | Before | After |
+|---|---:|---:|
+| `Cash` | 325 | 345 |
+| `Cash` with a leading space | 10 | 0 |
+| `Paid` | 10 | 0 |
+| `Credit card` | 299 | 311 |
+| `CC` | 12 | 0 |
+| `Ewallet` | 346 | 346 |
+| **Total rows** | **1,002** | **1,002** |
+
+### 2.7 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** Standardization changed 32 labels and reduced six distinct values to three payment methods. All 1,002 rows remained. Both copies of invoice `849-09-3807` still show `Cash` on lines 184 and 224.
+>
+> The [payment unit test](../tests/test_payments.py#L5-L8) checks the `CC` to `Credit card` conversion. The counts above come from running the function on both files.
