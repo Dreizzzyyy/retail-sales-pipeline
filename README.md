@@ -35,6 +35,36 @@ One e-wallet invoice at Branch B, `303-96-2227`, appears twice. Counting both co
 
 Count each accepted invoice once, flag recovered totals, and keep each sale traceable to its original file and row.
 
+## Key findings
+
+### Branch performance
+
+**Branch A recorded the most purchases, while Branch C led in sales.** Despite recording 12 fewer invoices, C outsold A by 4,368.3360.
+
+| Branch | Invoices | Sales including tax |
+|---|---:|---:|
+| C | 328 | 110,568.7065 |
+| A | 340 | 106,200.3705 |
+| B | 332 | 106,197.6720 |
+
+[Sales by branch](sql/sales_by_branch.sql) · [Invoice counts by branch](sql/payment_share_by_branch.sql)
+
+### Sales, payments, and ratings
+
+- **Monthly sales** fell from 116,291.8680 in January to 97,219.3740 in February, then rose to 109,455.5070 in March.
+- **Food and beverages** led all product lines with 56,144.8440 in sales including tax. Its average rating was 7.12 across 173 recorded ratings.
+- **Electronic payments** accounted for most purchases at every branch, ranging from 62.20% at C to 67.65% at A.
+- **VIP purchases** averaged 327.79 per invoice, compared with 318.12 for Regular purchases.
+- **150 of the 992 rated invoices** received a score below 5.
+
+### Why one duplicate mattered
+
+Branch A finished just **2.6985** ahead of Branch B. The same 1,022.49 payment appears on [line 368](data/raw/electronic_payments.csv?plain=1#L368) and [line 435](data/raw/electronic_payments.csv?plain=1#L435) under invoice `303-96-2227`. The pipeline counted it once.
+
+Counting that payment twice would have raised Branch B’s sales to **107,220.1620**, moving it ahead of Branch A into second place.
+
+[Explore all seven SQL reports](#sql-reports)
+
 ## Dataset source and modifications
 
 The two practice files were adapted from
@@ -118,23 +148,6 @@ The pipeline read 345 rows from `cash_sales.csv` and 657 from
 Each input file contained one duplicate copy. Among the 1,000 accepted
 invoices, 21 had a missing total recovered from verified tax data.
 Eight had a missing rating, leaving 992 observed ratings.
-
-## Sample result
-
-Branch C recorded the highest tax-inclusive sales, at 110,568.7065 across
-328 invoices. Branch A recorded the most purchases, with 340 invoices.
-
-| Branch | Invoices | Sales including tax |
-|---|---:|---:|
-| C | 328 | 110,568.7065 |
-| A | 340 | 106,200.3705 |
-| B | 332 | 106,197.6720 |
-
-[Sales by branch](sql/sales_by_branch.sql) · [Invoice counts by branch](sql/payment_share_by_branch.sql)
-
-Across branches, Food and beverages led product lines with 56,144.8440 in
-tax-inclusive sales. Its average rating was 7.12 across 173 recorded ratings.
-The low-rating report contained 150 invoices with a recorded rating below 5.
 
 ## SQL reports
 
