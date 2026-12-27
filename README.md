@@ -1,15 +1,39 @@
-# Retail Sales Data Pipeline with Python and SQL
+# Retail Sales ETL Pipeline
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-066B90?style=flat&logo=sqlite&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-475569?style=flat)
+![pytest](https://img.shields.io/badge/pytest-176B87?style=flat&logo=pytest&logoColor=white)
+
+Did the branch with the most purchases also have the highest sales including tax?
+
+This Python pipeline uses pandas to combine cash and electronic sales from two practice CSV files, remove duplicate records, and verify the 5% tax rule before filling in missing totals. It loads one row per accepted invoice into SQLite and runs seven SQL reports covering three retail branches.
+
+| Input rows | Invoices loaded | Missing totals recovered | SQL reports |
+|:----------:|:---------------:|:------------------------:|:-----------:|
+| 1,002 | 1,000 | 21 | 7 |
+
+[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-overview) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup) · [Testing](#run-the-tests)
 
 ## Business problem
 
-A store manager wants to know which branch recorded the most sales.
-In this practice dataset, cash and electronic purchases are recorded in
-separate CSV files. Duplicate invoices can inflate a branch's sales, and
-missing totals can understate them.
+In this practice scenario, a store manager wants to compare branches A, B, and C from January through March 2019. Cash purchases appear in one file, while credit card and e-wallet purchases appear in another.
 
-This Python pipeline cleans and validates both files, then loads one row
-per accepted invoice into SQLite. The manager can use the resulting SQL
-reports to compare tax-inclusive sales across branches.
+One e-wallet invoice at Branch B, `303-96-2227`, appears twice. Counting both copies would overstate the branch’s sales by 1,022.49. The cash file presents the opposite problem. Some invoices have a recorded tax amount but no total, so skipping them would understate sales.
+
+### Business questions
+
+- Which branch led in sales including tax, and which recorded the most purchases?
+- How did sales change from month to month?
+- Which product lines led in sales overall and at each branch?
+- How did purchases at each branch split between cash and electronic payments?
+- How did average invoice values compare between VIP and Regular customers?
+- Which invoices received a rating below 5?
+
+### Project objective
+
+Count each accepted invoice once, flag recovered totals, and keep each sale traceable to its original file and row.
 
 ## Dataset source and modifications
 
