@@ -249,3 +249,81 @@ Cash invoice [`849-09-3807` on line 184](../data/raw/cash_sales.csv?plain=1#L184
 > **Observed with the supplied files.** All 1,000 dates parsed successfully. Eight ratings and 21 totals were blank. No nonblank rating, tax, or total failed conversion.
 >
 > **979 invoices** had both tax and total amounts available for comparison, including 323 cash purchases and 656 electronic payments.
+
+## Phase 5 — Missing-total recovery
+
+### 5.1 Objective
+
+Fill blank invoice totals when the recorded tax supports the calculation. Keep a flag on each recovered invoice so readers can distinguish calculated amounts from totals supplied in the CSV.
+
+### 5.2 The missing-total problem
+
+After duplicate removal, 21 cash invoices have a tax amount but no total. Adding only the recorded totals would leave those purchases out of sales figures.
+
+### 5.3 Why multiply the tax by 21?
+
+A 5% tax is one twentieth of the price before tax. That makes the pre-tax price 20 times the tax. Adding the tax itself brings the invoice total to **21 times the tax**.
+
+For invoice [`849-09-3807`](../data/raw/cash_sales.csv?plain=1#L184), the recorded tax is `30.919`.
+
+| Calculation | Amount |
+|---|---:|
+| Price before tax (`30.919 × 20`) | 618.380 |
+| Total including tax (`618.380 + 30.919`) | 649.299 |
+
+### 5.4 Verifying the formula across both files
+
+The cleaner [selects rows with both amounts available](../src/Clean_sales.py#L113-L119) and [compares each total with the tax multiplied by 21](../src/Clean_sales.py#L50-L52). It adds up the comparisons and mismatches across both files before [deciding whether to allow recovery](../src/Clean_sales.py#L129-L134).
+
+```python
+tax_rule_verified = rows_checked > 0 and total_mismatches == 0
+```
+
+**One mismatch in either file disables recovery for both.** Recovery also stays off if there are no complete pairs to check.
+
+### 5.5 Identifying eligible invoices
+
+While checking each file, the cleaner [saves the row indices](../src/Clean_sales.py#L121-L124) of invoices with a blank original total and a positive, successfully parsed tax amount.
+
+```python
+blank_total = sales["total"].str.strip().eq("")
+valid_tax = sales["tax_5_percent_value"].gt(0)
+candidates = sales.loc[blank_total & valid_tax]
+```
+
+Checking the original text matters. Phase 4 converts both a blank and an unreadable total to `None`. Only the blank qualifies for recovery.
+
+### 5.6 Recovering the totals
+
+The cleaner passes each file's candidate indices and the shared verification result to [`recover_missing_totals()`](../src/money_rules.py#L1-L6).
+
+```python
+def recover_missing_totals(batch, candidate_rows, tax_rule_verified):
+    batch["total_recovered"] = False
+    if tax_rule_verified:
+        tax = batch.loc[candidate_rows, "tax_5_percent_value"]
+        batch.loc[candidate_rows, "total_value"] = tax * 21
+        batch.loc[candidate_rows, "total_recovered"] = True
+```
+
+### 5.7 Before and after
+
+For cash invoice `849-09-3807`, the function calculates `30.919 × 21 = 649.299`.
+
+| Field | Before recovery | After recovery |
+|---|---|---|
+| Original `total` | Blank | Blank |
+| `tax_5_percent_value` | `30.919` | `30.919` |
+| `total_value` | `None` | `649.299` |
+| `total_recovered` | Flag initialized to `False` | `True` |
+
+### 5.8 Safeguards and traceability
+
+Recovered invoices still go through the [same validation checks](../src/Clean_sales.py#L135-L149) as every other invoice. For accepted rows, the [CSV export](../src/Clean_sales.py#L202-L207) includes the recovery flag, source file, and source row. A reviewer can trace this calculated amount back to line 184 of `cash_sales.csv` and inspect the original blank.
+
+### 5.9 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** All 979 complete invoices matched the formula, including 323 cash and 656 electronic payments. The cleaner recovered **all 21 blank totals**, each in the cash file. A separate sum of those 21 recovered amounts gives **7,995.6030** in sales including tax.
+>
+> The [recovery unit test](../tests/test_money_rules.py#L7-L19) supplies a tax of `5` with verification enabled and checks for a total of `105` and a true recovery flag.
