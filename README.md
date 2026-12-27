@@ -88,6 +88,34 @@ The reporting stage queries validated invoices directly from SQLite. Dedicated G
 
 The complete workflow is coordinated by `main.py`, which executes cleaning, database loading, and reporting in sequence.
 
+## Technology stack
+
+| Technology | Role in the pipeline | Implementation |
+|---|---|---|
+| Python | Runs cleaning, loading, and reporting in order | [Entry point](main.py) |
+| pandas | Combines the CSVs, removes duplicate copies, and checks invoice fields | [Sales cleaner](src/Clean_sales.py) |
+| SQLite | Stores invoices and enforces branch references and unique invoice IDs | [Schema](sql/schema.sql) · [Loader](src/load_sales.py) |
+| SQL | Produces six summaries and lists invoices rated below 5 | [Query files](sql/) |
+| pytest | Tests invoice rules and checks that rerunning the loader preserves counts and totals | [Tests](tests/) |
+
+### Why these tools fit the data
+
+- **pandas** stacks the cash and electronic sales records because both files share the same columns. Each invoice keeps its source filename and line number for review.
+- **`Decimal`** lets the cleaner check the 5% tax calculation exactly. The loader converts amounts to integer units of 0.0001 so SQLite can sum them without losing precision.
+- **SQLite** keeps the database in one local file. The loader replaces the sales records in a single transaction, so a failed insert leaves the previous records intact.
+
+<details>
+<summary>Supporting Python standard library modules</summary>
+
+- `csv` reads records and tracks where each one starts in the source file.
+- `re` checks invoice IDs against the `NNN-NN-NNNN` pattern, where each `N` is a digit.
+- `pathlib` locates scripts, SQL files, and report destinations.
+- `subprocess` runs the cleaner and loader and stops the pipeline if either fails.
+- `sqlite3` connects Python to SQLite and executes the SQL statements.
+- `logging` records pipeline progress and the number of invoices rated below 5.
+
+</details>
+
 ## Dataset source and modifications
 
 The two practice files were adapted from
