@@ -126,3 +126,58 @@ def standardize_payment(values, filename):
 > **Observed with the supplied files.** Standardization changed 32 labels and reduced six distinct values to three payment methods. All 1,002 rows remained. Both copies of invoice `849-09-3807` still show `Cash` on lines 184 and 224.
 >
 > The [payment unit test](../tests/test_payments.py#L5-L8) checks the `CC` to `Credit card` conversion. The counts above come from running the function on both files.
+
+## Phase 3 — Duplicate removal
+
+### 3.1 Objective
+
+Count each sale once while preserving competing versions of an invoice for review. The cleaner checks each file separately after standardizing payment labels.
+
+### 3.2 Identifying duplicate records
+
+Cash invoice `849-09-3807` appears twice. Both rows have the same invoice ID, a tax amount of `30.919`, and a blank total. The other seven business fields also match. Only the source line differs.
+
+### 3.3 Implementation
+
+The [duplicate removal step](../src/Clean_sales.py#L81-L88) runs inside the file loop.
+
+```python
+business_field = sales.columns.drop(["source_file", "source_row"]).tolist()
+rows_before = len(sales)
+sales = sales.drop_duplicates(subset=business_field, keep="first")
+removed = rows_before - len(sales)
+raw_rows += rows_before
+within_file_copies += removed
+```
+
+### 3.4 How it works
+
+1. Build a list of the ten business columns. Excluding `source_file` and `source_row` from this list leaves both columns on the retained records.
+2. Compare the ten fields using `drop_duplicates()`. With `keep="first"`, pandas retains the first matching row in file order.
+3. Subtract the remaining row count from the original count. Add the difference to the running count of removed copies.
+
+### 3.5 Engineering decisions
+
+Including the source line in the comparison would make every copy look unique. Comparing only invoice IDs could discard a genuine disagreement, such as two branches claiming the same sale.
+
+| Records compared | Pipeline behavior |
+|---|---|
+| All ten fields match within a file | Keep the first row and remove subsequent copies. |
+| Same valid invoice ID, different details | Keep both at this stage. The [later conflict check](../src/Clean_sales.py#L155-L168) sends competing versions to `review_conflicts.csv`. |
+| Different invoice IDs | Keep both for further processing. |
+
+### 3.6 Before and after
+
+The line numbers link to the original CSVs. The cleaner removes copies only from the in-memory tables.
+
+| Source file | Invoice ID | Line kept | Line skipped | Rows before | Rows after |
+|---|---|---:|---:|---:|---:|
+| `cash_sales.csv` | `849-09-3807` | [184](../data/raw/cash_sales.csv?plain=1#L184) | [224](../data/raw/cash_sales.csv?plain=1#L224) | 345 | 344 |
+| `electronic_payments.csv` | `303-96-2227` | [368](../data/raw/electronic_payments.csv?plain=1#L368) | [435](../data/raw/electronic_payments.csv?plain=1#L435) | 657 | 656 |
+
+### 3.7 Validation checkpoint
+
+> [!NOTE]
+> **Observed with the supplied files.** Removing two copies left **1,000 of 1,002 rows**. All retained rows kept their original filename and line number. The cash DataFrame now has 21 blank totals instead of 22 because both copies of `849-09-3807` had a blank total.
+>
+> The [invoice conflict test](../tests/test_invoice_rules.py#L5-L15) checks that both versions of a conflicting invoice are flagged. The duplicate counts above come from processing the supplied CSVs.
