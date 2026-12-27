@@ -326,6 +326,24 @@ Among the 1,000 accepted invoices, **21 missing totals were recovered** using th
 
 [View the validation implementation](src/Clean_sales.py#L127-L207) · [Explore the detailed pipeline walkthrough](docs/pipeline-walkthrough.md#phase-6--data-validation)
 
+## SQL Reports
+
+The pipeline executes seven SQL queries against the validated SQLite database to answer business questions about sales performance, customer spending, payment preferences and customer ratings.
+
+All sales amounts include tax. Rating averages are calculated using recorded ratings only.
+
+| Business question | SQL query |
+|---|---|
+| Which branch generates the highest total sales? | [Sales by branch](sql/sales_by_branch.sql) |
+| How do total sales change from month to month? | [Monthly sales](sql/monthly_sales.sql) |
+| How do product lines compare in total sales, average ratings and recorded rating counts? | [Product line performance](sql/product_line_sales.sql) |
+| What percentage of invoices are paid by cash or electronic payment at each branch? | [Payment share by branch](sql/payment_share_by_branch.sql) |
+| Which product line generates the highest sales in each branch? | [Top product line by branch](sql/top_product_line_by_branch.sql) |
+| How does average invoice value differ between regular and VIP customers? | [Average invoice value by customer type](sql/average_invoice_by_customer_type.sql) |
+| Which invoices received a customer rating below 5? | [Low-rated invoices](sql/low_rated_invoices.sql) |
+
+[Explore the SQL reporting implementation](docs/pipeline-walkthrough.md#phase-10--sql-reporting)
+
 ## Local setup
 
 Use Python 3.10 or later on Ubuntu/WSL. Python's SQLite library must
@@ -354,18 +372,6 @@ With the supplied practice files, the load summary reads
 The pipeline writes the SQLite database to `data/clean/retail_sales.db`,
 prints six summary reports in the terminal, and saves invoices with a
 recorded rating below 5 to `data/clean/low_rated_invoices.csv`.
-
-## SQL reports
-
-| Business question | Query |
-|---|---|
-| How much did each branch sell, including tax? | [Sales by branch](sql/sales_by_branch.sql) |
-| How did tax-inclusive sales change by calendar month? | [Monthly sales](sql/monthly_sales.sql) |
-| How much did each product line sell, and how many scores support its average rating? | [Product-line sales and ratings](sql/product_line_sales.sql) |
-| What share of each branch's invoices was paid in cash or electronically? | [Payment share](sql/payment_share_by_branch.sql) |
-| Which product line led sales in each branch, with ties settled alphabetically? | [Top product line](sql/top_product_line_by_branch.sql) |
-| How did the average tax-inclusive invoice compare for VIP and Regular purchases? | [Average invoice value](sql/average_invoice_by_customer_type.sql) |
-| Which invoices received a recorded rating below 5? | [Low-rated invoices](sql/low_rated_invoices.sql) |
 
 ## Run the tests
 
