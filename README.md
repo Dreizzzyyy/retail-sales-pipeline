@@ -218,6 +218,64 @@ The loader stores the amount in ten-thousandths of a currency unit to preserve m
 
 [Follow the code in the pipeline walkthrough](docs/pipeline-walkthrough.md)
 
+## Data Model
+
+The pipeline uses a relational SQLite database consisting of two tables. Each accepted invoice is stored as a single sales record associated with a retail branch.
+
+### Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    branches ||..o{ sales : records
+
+    branches {
+        TEXT branch_code PK
+    }
+
+    sales {
+        TEXT invoice_id PK
+        TEXT sale_date
+        TEXT branch_code FK
+        TEXT customer_type
+        TEXT gender
+        TEXT product_line
+        TEXT payment
+        INTEGER tax_units
+        INTEGER total_units
+        REAL rating
+        INTEGER total_recovered
+        TEXT source_file
+        INTEGER source_row
+    }
+```
+
+### Table Overview
+
+| Table | Purpose | Primary key | Records |
+|---|---|---|---:|
+| `branches` | Stores retail branch codes | `branch_code` | 3 |
+| `sales` | Stores validated invoice-level transactions | `invoice_id` | 1,000 |
+
+Record counts reflect the supplied practice dataset.
+
+### Relationships
+
+- One branch can have zero or more sales.
+- Each sale belongs to exactly one branch.
+- The `branch_code` foreign key maintains referential integrity between both tables.
+
+### Data Integrity
+
+| Constraint | Purpose |
+|---|---|
+| `PRIMARY KEY` | Prevent duplicate invoice IDs |
+| `FOREIGN KEY` | Prevent sales from referencing nonexistent branches |
+| `NOT NULL` | Enforce required fields |
+| `CHECK` | Enforce financial relationships, rating ranges and recovery flags |
+| `STRICT` | Enforce SQLite data types in the sales table |
+
+[View the complete SQL schema](sql/schema.sql)
+
 ## Local setup
 
 Use Python 3.10 or later on Ubuntu/WSL. Python's SQLite library must
