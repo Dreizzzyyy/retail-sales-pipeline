@@ -14,7 +14,7 @@ This Python pipeline uses pandas to combine cash and electronic sales from two p
 |:----------:|:---------------:|:------------------------:|:-----------:|
 | 1,002 | 1,000 | 21 | 7 |
 
-[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-architecture) · [Walkthrough](docs/pipeline-walkthrough.md) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup) · [Testing](#run-the-tests)
+[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-architecture) · [Walkthrough](docs/pipeline-walkthrough.md) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup-and-pipeline-execution) · [Testing](#run-the-tests)
 
 ## Business problem
 
@@ -158,7 +158,7 @@ Both files cover January 1 through March 30, 2019, across branches A, B, and C. 
 
 ### Data quality assessment
 
-After [local setup](#local-setup), run [`Profile_raw.py`](src/Profile_raw.py) separately from the project root to inspect the inputs before cleaning.
+After [local setup](#local-setup-and-pipeline-execution), run [`Profile_raw.py`](src/Profile_raw.py) separately from the project root to inspect the inputs before cleaning.
 
 ```bash
 .venv/bin/python src/Profile_raw.py

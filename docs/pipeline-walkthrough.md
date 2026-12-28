@@ -1,6 +1,6 @@
 # Retail sales pipeline walkthrough
 
-[Project overview](../README.md) · [Run the pipeline](../README.md#run-the-pipeline) · [Architecture decisions](architecture.md)
+[Project overview](../README.md) · [Run the pipeline](../README.md#first-run) · [Architecture decisions](architecture.md)
 
 ## Phase 1 — Data ingestion and source tracking
 
