@@ -344,34 +344,73 @@ All sales amounts include tax. Rating averages are calculated using recorded rat
 
 [Explore the SQL reporting implementation](docs/pipeline-walkthrough.md#phase-10--sql-reporting)
 
-## Local setup
+## Local Setup and Pipeline Execution
 
-Use Python 3.10 or later on Ubuntu/WSL. Python's SQLite library must
-support [STRICT tables](https://www.sqlite.org/stricttables.html)
-(SQLite 3.37 or later).
+The pipeline runs locally using Python and SQLite. Both source datasets are included in the repository.
 
-From the project root, create the virtual environment and install the dependencies:
+### Prerequisites
+
+- Python 3.10 or later
+- Python's SQLite library with version 3.37 or later to support `STRICT` tables
+- Ubuntu or Windows Subsystem for Linux (WSL) for the commands below
+
+### Initial Setup
+
+If you already have a local copy of the repository, open its project directory and skip the cloning step.
+
+```bash
+git clone https://github.com/Dreizzzyyy/retail-sales-pipeline.git
+cd retail-sales-pipeline
+```
+
+Create a virtual environment and install the project dependencies.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-## Run the pipeline
+### First Run
 
-Place `cash_sales.csv` and `electronic_payments.csv` in `data/raw/`.
-From the project root, run:
+Execute the pipeline from the project root.
 
 ```bash
 .venv/bin/python main.py
 ```
 
-With the supplied practice files, the load summary reads
-`Loaded: 1000 | Total including tax: 322966.7490`.
+The pipeline cleans and validates both datasets, loads accepted invoices into SQLite and executes seven SQL reports.
 
-The pipeline writes the SQLite database to `data/clean/retail_sales.db`,
-prints six summary reports in the terminal, and saves invoices with a
-recorded rating below 5 to `data/clean/low_rated_invoices.csv`.
+With the supplied datasets, the expected load summary is:
+
+```text
+Loaded: 1000 | Total including tax: 322966.7490
+```
+
+The SQLite database is saved to `data/clean/retail_sales.db`. Six reports are displayed in the terminal, and invoices rated below 5 are exported to `data/clean/low_rated_invoices.csv`.
+
+### Subsequent Runs
+
+Run the same command without repeating the initial setup.
+
+```bash
+.venv/bin/python main.py
+```
+
+The loader replaces existing sales records within a single SQLite transaction. If an insertion fails, the transaction rolls back to preserve the previous sales records.
+
+### Rerun Verification
+
+The pipeline was executed twice using the same input files.
+
+| Execution | Loaded invoices | Total sales including tax |
+|---|---:|---:|
+| First run | 1,000 | 322,966.7490 |
+| Second run | 1,000 | 322,966.7490 |
+
+> [!NOTE]
+> Both executions produced identical invoice counts and sales totals. Reprocessing the same input files did not accumulate duplicate transactions.
+
+[View the SQLite loading implementation](src/load_sales.py)
 
 ## Run the tests
 
