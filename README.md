@@ -412,15 +412,41 @@ The pipeline was executed twice using the same input files.
 
 [View the SQLite loading implementation](src/load_sales.py)
 
-## Run the tests
+## Unit and Integration Testing
 
-From the project root, run the six tests with the same environment as the pipeline.
+The project uses `pytest` to verify data transformation rules, detect invalid inputs and confirm that repeated database loads preserve invoice counts and sales totals.
+
+### Test Coverage
+
+The test suite contains five unit tests and one integration test.
+
+- **Unit tests** verify individual functions using controlled inputs and expected outputs.
+- **Integration testing** verifies how the SQLite loader interacts with a temporary database.
+
+| Test scenario | Test type | Expected behaviour |
+|---|---|---|
+| [Payment standardization](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_payments.py) | Unit | Convert `CC` to `Credit card` |
+| [Missing-total recovery](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_money_rules.py) | Unit | Recover an invoice total of 105 from a tax amount of 5 when the tax rule is verified |
+| [Missing rating](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_rating_rules.py) | Unit | Accept a blank rating |
+| [Invalid rating](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_rating_rules.py) | Unit | Reject a rating of 11, which exceeds the permitted range of 1–10 |
+| [Invoice conflict detection](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_invoice_rules.py) | Unit | Flag both versions of an invoice with the same ID but different transaction details |
+| [Repeated SQLite loading](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_safe_rerun.py) | Integration | Preserve the invoice count and total sales amount after loading the same input twice |
+
+### Run the Tests
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-The tests cover payment labels, total recovery, blank and out-of-range
-ratings, conflicting invoice IDs, and loading the same input twice.
-The rerun test uses a temporary SQLite database and checks both the invoice
-count and the tax-inclusive sales total after each load.
+### Test Results
+
+| Test type | Passed | Failed |
+|---|---:|---:|
+| Unit tests | 5 | 0 |
+| Integration tests | 1 | 0 |
+| **Total** | **6** | **0** |
+
+> [!NOTE]
+> The integration test uses a single sample invoice and a temporary SQLite database to verify repeatable loading without affecting the project's reporting database.
+
+[View the complete test suite](https://github.com/Dreizzzyyy/retail-sales-pipeline/tree/main/tests)
