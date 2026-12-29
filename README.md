@@ -6,15 +6,19 @@
 ![SQL](https://img.shields.io/badge/SQL-475569?style=flat)
 ![pytest](https://img.shields.io/badge/pytest-176B87?style=flat&logo=pytest&logoColor=white)
 
-Did the branch with the most purchases also have the highest sales including tax?
+**Did the branch with the most purchases also generate the highest sales?**
 
-This Python pipeline uses pandas to combine cash and electronic sales from two practice CSV files, remove duplicate records, and verify the 5% tax rule before filling in missing totals. It loads one row per accepted invoice into SQLite and runs seven SQL reports covering three retail branches.
+Branch A recorded the most purchases with 340 invoices. Branch C generated the highest tax-inclusive sales of **110,568.7065**, exceeding Branch A by 4,368.3360 despite recording 12 fewer purchases.
 
-| Input rows | Invoices loaded | Missing totals recovered | SQL reports |
-|:----------:|:---------------:|:------------------------:|:-----------:|
-| 1,002 | 1,000 | 21 | 7 |
+This end-to-end batch ETL pipeline processes retail transactions from two CSV sources using Python and pandas. It standardizes payment methods, removes duplicate transactions, verifies financial relationships, recovers missing invoice totals and loads validated records into SQLite for SQL-based reporting.
 
-[Overview](#retail-sales-etl-pipeline) · [Architecture](#pipeline-architecture) · [Walkthrough](docs/pipeline-walkthrough.md) · [Engineering decisions](docs/architecture.md) · [SQL reports](#sql-reports) · [Getting started](#local-setup-and-pipeline-execution) · [Testing](#run-the-tests)
+| Raw records | Invoices loaded | Totals recovered | SQL reports | Tests passed |
+|:---:|:---:|:---:|:---:|:---:|
+| 1,002 | 1,000 | 21 | 7 | 6/6 |
+
+### Quick Navigation
+
+[Key Findings](https://github.com/Dreizzzyyy/retail-sales-pipeline#key-findings) · [Architecture](https://github.com/Dreizzzyyy/retail-sales-pipeline#pipeline-architecture) · [Pipeline Walkthrough](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/docs/pipeline-walkthrough.md) · [Data Model](https://github.com/Dreizzzyyy/retail-sales-pipeline#data-model) · [Validation](https://github.com/Dreizzzyyy/retail-sales-pipeline#data-validation-and-reconciliation) · [SQL Reports](https://github.com/Dreizzzyyy/retail-sales-pipeline#sql-reports) · [Run Locally](https://github.com/Dreizzzyyy/retail-sales-pipeline#local-setup-and-pipeline-execution) · [Testing](https://github.com/Dreizzzyyy/retail-sales-pipeline#unit-and-integration-testing) · [Engineering Review & Improvements](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/IMPROVEMENTS.md)
 
 ## Business problem
 
