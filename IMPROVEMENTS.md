@@ -87,6 +87,35 @@ Implement **automated reporting reconciliation** using the existing Python and S
 
 Defining validation responsibilities across processing layers establishes a framework for maintaining data quality. The next consideration is how these datasets should be stored, retained and made available for analysis. The following section examines the roles of **staging areas, databases, data warehouses and data lakes** within the retail sales pipeline.
 
+## 3. Data Storage and Warehousing
+
+Reliable retail reporting depends on both the accuracy of processed transactions and the ability to retrieve historical information when business figures require further investigation.
+
+### Current Limitations
+
+The current pipeline stores validated transactions in a local SQLite database, where each successful [database load](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/load_sales.py#L50-L57) replaces the existing sales records. Two consecutive executions using identical source files produced consistent results of 1,000 invoices and total sales of 322,966.7490, demonstrating repeatability under unchanged conditions. However, if a corrected transaction subsequently changes Branch A's reported sales, the database provides no previous version against which the original figures can be directly compared. Although Git preserves the source files and processing code, retrieving earlier reporting data may require reconstructing and executing a previous version of the pipeline.
+
+### Potential Solutions
+
+Different storage approaches address different retail requirements, ranging from temporary transaction preparation to long-term historical analysis.
+
+| Solution | Application to retail operations | Advantages | Disadvantages |
+|---|---|---|---|
+| **Staging Area** <sup>[8](#ref-8)</sup> | Temporarily store incoming sales transactions before validation and loading. | Isolates incoming records and supports investigation of processing errors. | Requires additional storage management and does not inherently preserve reporting history. |
+| **Relational Database** <sup>[9](#ref-9)</sup> | Store validated invoices and branch information using the existing SQLite database. | Supports structured SQL reporting, data integrity and straightforward local deployment. | The current implementation retains only the latest loaded dataset. |
+| **Versioned Database Snapshots** <sup>[10](#ref-10)</sup> | Preserve previous database versions before processing changes that could affect reported sales. | Enables direct comparison of previous and current financial figures. | Consumes additional disk space and requires a retention policy. |
+| **Data Warehouse** <sup>[11](#ref-11)</sup> | Consolidate historical sales, inventory, returns and customer information for business analysis. | Supports consistent reporting and historical analysis across multiple business functions. | Requires additional data modelling, integration and maintenance. |
+| **Data Lake** <sup>[11](#ref-11)</sup> | Retain original sales files, application logs, product images and other business data. | Accommodates diverse data formats and supports future reprocessing. | Requires effective organization, governance and preparation before reliable reporting. |
+| **Data Lakehouse** <sup>[12](#ref-12)</sup> | Combine raw retail data storage with structured analytical tables. | Supports business intelligence and advanced analytics within a shared storage environment. | Introduces additional configuration and maintenance requirements that exceed the current project's demonstrated needs. |
+
+### Recommended Approach
+
+Retain **SQLite and introduce versioned local database snapshots** using Python's existing `sqlite3.Connection.backup()` functionality <sup>[5](#ref-5), [10](#ref-10)</sup>, preserving the last reconciled database before changes to source files or processing logic could affect reported figures. This approach supports the investigation of historical sales discrepancies, consistent with the transaction and financial revision practices described in Oracle Retail Sales Audit <sup>[13](#ref-13)</sup>. Given the current dataset of 1,000 accepted invoices, it provides a practical improvement in data traceability without additional software licensing, subscriptions or infrastructure expenditure.
+
+---
+
+Preserving historical data also requires coordinating when validation, database loading, snapshot creation and reporting should occur. The following section examines how **Pipeline Orchestration** could manage these dependencies, automate execution and respond to processing failures.
+
 ## References
 
 1. <a name="ref-1"></a>Apache Airflow. [Asset-Aware Scheduling — Multiple assets](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html#multiple-assets).
@@ -96,3 +125,9 @@ Defining validation responsibilities across processing layers establishes a fram
 5. <a name="ref-5"></a>Python Software Foundation. [sqlite3 — DB-API 2.0 interface for SQLite databases](https://docs.python.org/3/library/sqlite3.html).
 6. <a name="ref-6"></a>Oracle. [Sales Audit Overview](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rsaat/sales-audit-overview.htm). Oracle Retail Merchandising Foundation Cloud Service.
 7. <a name="ref-7"></a>Databricks. [What is the medallion lakehouse architecture?](https://docs.databricks.com/aws/en/lakehouse/medallion).
+8. <a name="ref-8"></a>Microsoft. [Load tables in a dimensional model — Stage data](https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-load-tables).
+9. <a name="ref-9"></a>SQLite. [Appropriate Uses for SQLite](https://www.sqlite.org/whentouse.html).
+10. <a name="ref-10"></a>SQLite. [SQLite Online Backup API](https://www.sqlite.org/backup.html).
+11. <a name="ref-11"></a>Amazon Web Services. [Data Lake vs. Data Warehouse vs. Data Mart](https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/).
+12. <a name="ref-12"></a>Databricks. [What is a data lakehouse?](https://docs.databricks.com/aws/en/lakehouse/).
+13. <a name="ref-13"></a>Oracle. [View Audit Trail — Oracle Retail Sales Audit](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rsaat/view-audit-trail.htm).
