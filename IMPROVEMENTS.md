@@ -116,6 +116,47 @@ Retain **SQLite and introduce versioned local database snapshots** using Python'
 
 Preserving historical data also requires coordinating when validation, database loading, snapshot creation and reporting should occur. The following section examines how **Pipeline Orchestration** could manage these dependencies, automate execution and respond to processing failures.
 
+## 4. Pipeline Orchestration
+
+Preserving historical sales data is only one aspect of pipeline reliability. Equally important is determining how the pipeline should respond when an individual processing stage fails.
+
+### Current Limitations
+
+The current pipeline relies on [main.py](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/main.py#L10-L73) to execute data cleaning, database loading and SQL reporting sequentially. Although execution stops when an error occurs, the pipeline provides no mechanism for independently restarting failed stages. Consequently, a reporting failure after a successful database load requires repeating previously completed operations when restarting the pipeline. Additionally, reporting files from previous executions may remain available, creating a risk that outdated information could be mistaken for current results.
+
+#### Pipeline Failure Analysis
+
+To evaluate this limitation, a controlled failure was simulated by temporarily preventing access to `monthly_sales.sql` after a successful database load, using an isolated copy of the project.
+
+| Processing stage | Execution status | Observed result |
+|---|---|---|
+| Data cleaning | Successful | 1,000 accepted invoices |
+| SQLite loading | Successful | 322,966.7490 in total sales |
+| Sales by branch | Successful | Branch totals displayed |
+| Monthly sales | Failed | Simulated file access error |
+| Remaining SQL reports | Skipped | Execution terminated |
+| Low-rated invoice export | Skipped | Previous CSV remained available |
+
+Following the simulated failure, all seven SQL queries were independently executed against the existing SQLite database in read-only mode. Every result matched the successful baseline execution, demonstrating that reporting could be recovered without repeating data cleaning or database loading.
+
+### Potential Solutions
+
+Pipeline orchestration coordinates task execution, manages dependencies and determines how processing failures should be handled. Several approaches could address the observed limitations.
+
+| Solution | Failure recovery approach | Advantages | Disadvantages |
+|---|---|---|---|
+| **Python-Based Orchestration** <sup>[5](#ref-5)</sup> | Separate processing stages into independently executable tasks and rerun reporting against the existing database. | Uses existing technologies, supports selective execution and requires minimal infrastructure. | Requires custom development of recovery logic, execution tracking and error handling. |
+| **Cron with Python** <sup>[14](#ref-14)</sup> | Schedule Python execution while delegating failure detection and recovery to application logic. | Lightweight scheduling with minimal resource requirements. | Provides no native task dependency management or stage-level recovery. |
+| **Apache Airflow** <sup>[15](#ref-15), [16](#ref-16)</sup> | Define cleaning, loading and reporting as separate tasks with dependencies and configurable retries. | Provides workflow visualization, execution history, dependency management and task-level recovery. | Requires additional services, configuration, computing resources and ongoing maintenance. |
+
+### Recommended Approach
+
+Introduce **Python-based pipeline orchestration** by separating data cleaning, database loading and reporting into independently executable stages, following the restart and recovery principles demonstrated in Oracle Retail Sales Audit <sup>[17](#ref-17)</sup>. The controlled failure analysis demonstrated that all seven SQL reports could be reproduced from the existing database without reprocessing the source files. Recording successful stages, verifying the corresponding database version and releasing reconciled reports only after successful completion would improve operational reliability without introducing additional licensing or infrastructure costs.
+
+---
+
+Effective failure recovery also depends on identifying when an error occurred, which processing stage was affected and whether the pipeline completed successfully. These requirements introduce the importance of **pipeline logging and monitoring** in maintaining reliable data operations.
+
 ## References
 
 1. <a name="ref-1"></a>Apache Airflow. [Asset-Aware Scheduling — Multiple assets](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html#multiple-assets).
@@ -131,3 +172,7 @@ Preserving historical data also requires coordinating when validation, database 
 11. <a name="ref-11"></a>Amazon Web Services. [Data Lake vs. Data Warehouse vs. Data Mart](https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/).
 12. <a name="ref-12"></a>Databricks. [What is a data lakehouse?](https://docs.databricks.com/aws/en/lakehouse/).
 13. <a name="ref-13"></a>Oracle. [View Audit Trail — Oracle Retail Sales Audit](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rsaat/view-audit-trail.htm).
+14. <a name="ref-14"></a>Linux Manual Pages. [crontab — Schedule the execution of programs](https://man7.org/linux/man-pages/man5/crontab.5.html).
+15. <a name="ref-15"></a>Apache Airflow. [Tasks and Task Dependencies](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html).
+16. <a name="ref-16"></a>Apache Airflow. [Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html).
+17. <a name="ref-17"></a>Oracle. [Retail Sales Audit — Restart and Recovery](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rmsoa/sales-audit.htm#GUID-41630B9B-5EE1-426F-AE93-7D07BB12B069).
