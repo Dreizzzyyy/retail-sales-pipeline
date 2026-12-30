@@ -538,3 +538,31 @@ The following scenarios remain outside automated test coverage.
 Full pipeline rerun verification is documented separately under [Local Setup and Pipeline Execution](#local-setup-and-pipeline-execution).
 
 [View the complete test suite](https://github.com/Dreizzzyyy/retail-sales-pipeline/tree/main/tests)
+
+## Engineering Limitations and Future Improvements
+
+### Why Input Completeness Matters
+
+The pipeline accounts for every received record. However, successful reconciliation alone cannot establish whether every expected transaction was supplied.
+
+An independent comparison using the project's validated invoices demonstrates how incomplete payment data can change a business conclusion.
+
+| Dataset analysed | Invoices | Highest-performing branch | Tax-inclusive sales of leading branch |
+|---|---:|---|---:|
+| Electronic payments only | 656 | Branch A | 72,419.1195 |
+| Cash and electronic payments | 1,000 | Branch C | 110,568.7065 |
+
+> [!IMPORTANT]
+> **Business impact**
+>
+> Excluding cash transactions changes which branch appears to generate the highest sales. A store manager relying on incomplete reporting could incorrectly identify the strongest-performing branch.
+
+### Recommended Engineering Priority
+
+Introduce input completeness checks before replacing existing SQLite records. These checks should verify that both payment sources cover the expected reporting period and reconcile transaction counts against independently supplied figures when available.
+
+Additional improvement opportunities include automated financial reconciliation, versioned database backups and recovery from reporting failures.
+
+These enhancements remain proposed future work.
+
+[Explore the complete engineering review and proposed improvements →](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/IMPROVEMENTS.md)
