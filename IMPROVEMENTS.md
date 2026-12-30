@@ -1,178 +1,107 @@
-# Retail Sales Pipeline — Engineering Review and Improvements
+# The Problem
 
-## Review Objectives
+Which retail branch generated the highest sales during the first quarter of 2019?
 
-The objective of this engineering review is to evaluate the existing Retail Sales Pipeline, identify its technical limitations and explore potential improvements using established data engineering practices.
+For a store manager comparing three retail branches, the answer depends on whether every payment channel is represented in the analysis. A [comparison of the project's validated invoices](README.md#why-input-completeness-matters) revealed that Branch A generated the highest tax-inclusive sales among 656 electronic transactions recorded between January 1 and March 30, 2019. However, including the remaining 344 cash transactions placed Branch C first.
 
-The review aims to improve data reliability, processing efficiency, scalability and maintainability while preserving the project's accessibility as an independently developed portfolio project.
+Although both calculations were correct for their respective datasets, they produced different business conclusions. This example illustrates the importance of data completeness, a fundamental dimension of data quality that concerns whether all expected records are present within a dataset [1].
 
-The primary goal is to achieve high data quality, accurate business reporting and reliable pipeline execution using free and open-source technologies. Emphasis is placed on preventing data loss, minimizing operational costs, reducing unnecessary complexity and developing practical solutions that can run within the existing local computing environment.
+The existing Retail Sales Pipeline addresses these reporting requirements through a local Extract, Transform and Load (ETL) process. Using Python and pandas, the [data cleaning script](src/Clean_sales.py) processes two CSV files, standardizes payment methods, removes duplicate records, recovers missing invoice totals and validates individual transactions. Accepted invoices are subsequently [loaded into SQLite](src/load_sales.py), where seven [SQL queries](sql/) generate business reports.
 
-## 1. Data Processing
+Several safeguards are already implemented. The [row reconciliation process](src/Clean_sales.py#L195-L200) accounts for received records, while database constraints enforce data integrity. The loader also uses a transaction to preserve existing sales records if an insertion fails, consistent with the transaction management behavior documented by the Python Software Foundation [2].
 
-For a store manager comparing branches, the first test of data quality is whether the sales report includes every payment channel.
+However, successful reconciliation cannot independently establish whether every expected transaction was supplied. Since each successful database load replaces the existing sales records, a readable but incomplete dataset could replace previously complete information without violating the current reconciliation rules.
 
-### Current Limitations
+Further limitations exist throughout the pipeline. Financial recovery depends on a shared tax relationship across both input files, reporting accuracy is not automatically reconciled against validated sales, and the [current execution process](main.py) provides limited support for recovering individual processing stages. Additionally, the [automated test suite](tests/) covers selected business rules and repeated database loading, leaving several failure scenarios untested.
 
-Each [manual execution](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/main.py#L10-L29) reprocesses both CSV files. Although the [data cleaning process](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/Clean_sales.py#L195-L207) accounts for every record received, it cannot independently establish whether all transactions were supplied. An analysis of the January–March 2019 dataset revealed that Branch A led in sales among the 656 electronic invoices, while Branch C led across all 1,000 accepted invoices. Furthermore, an isolated test of the [SQLite loader](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/load_sales.py#L31-L57) demonstrated that an accepted CSV containing only its column headers could remove all 1,000 existing invoices from a temporary database without triggering an error.
+As transaction volumes and reporting requirements increase, these limitations could make inconsistencies more difficult to identify, investigate and resolve. The central engineering challenge is therefore to maintain confidence in the completeness, accuracy and reproducibility of retail sales information throughout the entire data processing lifecycle.
 
-### Potential Solutions
+# The Goal
 
-Addressing these limitations requires evaluating approaches that protect data completeness, improve processing efficiency and accommodate changing business requirements.
+The goal of this proposal is to improve the reliability, accuracy and reproducibility of the Retail Sales Pipeline while preserving its existing Python, pandas and SQLite architecture.
 
-| Solution | Application to the project | Advantages | Disadvantages |
-|---|---|---|---|
-| **Input Completeness Validation** | Verify both payment files and accepted invoice counts before loading. | Protects existing records from unexpected empty loads. | A positive record count alone cannot guarantee completeness. |
-| **Scheduled Batch Processing** | Execute the pipeline automatically after business hours using Cron. | Reduces manual intervention and establishes predictable reporting schedules. | Scheduled execution may occur before all files arrive. |
-| **Event-Driven Batch Processing** | Use Apache Airflow <sup>[1](#ref-1)</sup> to initiate processing after both files are updated. | Accommodates irregular delivery schedules. | Updated files may still represent different reporting periods. |
-| **Incremental Loading** | Use SQLite UPSERT <sup>[2](#ref-2)</sup> to insert new invoices and update corrected transactions. | Reduces unnecessary database writes. | Requires reliable change detection and separate handling of deleted records. |
-| **Change Data Capture (CDC)** | Use Debezium <sup>[3](#ref-3)</sup> to capture changes from a transactional database. | Tracks inserts, updates and deletions. | Requires a compatible source database beyond the existing CSV inputs. |
-| **Micro-Batch Processing** | Use Apache Spark <sup>[4](#ref-4)</sup> to process small groups of transactions at frequent intervals. | Improves data freshness. | Requires frequent source updates and checkpoint management. |
-| **Streaming Processing** | Process checkout transactions continuously using Apache Kafka and Apache Flink. | Supports near-real-time sales monitoring. | Requires continuous event ingestion and mechanisms for handling duplicate and late transactions. |
+For a store manager comparing branch performance, reliable reporting requires confidence that the relevant transactions have been received, processed consistently and accurately represented in the final reports. Each reported sales figure should remain traceable to its underlying transactions, and any uncertainty concerning data completeness should be clearly communicated [1].
 
-### Recommended Approach
+Research by Schelter et al. [3] describes an approach to automated data quality verification in which quality requirements are expressed as constraints and evaluated using measurable properties of a dataset. Applying this principle to the existing pipeline could provide a systematic foundation for evaluating data quality throughout the processing lifecycle.
 
-Prioritize **Input Completeness Validation** using the existing Python and SQLite environment <sup>[5](#ref-5)</sup>, without introducing additional licensing or infrastructure costs. Following the reconciliation principles described in Oracle Retail Sales Audit <sup>[6](#ref-6)</sup>, validate both payment sources against the expected reporting period and compare transaction totals with store-provided figures when available. If a required validation check fails or the accepted dataset is unexpectedly empty, stop the loading process and preserve the previous sales records.
+We therefore propose investigating how input completeness could be assessed before database replacement, how financial validation and missing-value recovery could be strengthened, and how SQL reporting results could be independently reconciled against validated transactions. Particular attention would also be given to preserving previously validated information, recovering from processing failures and improving the traceability of pipeline executions.
 
----
+These objectives would be supported by expanded automated testing and reproducible execution environments. Their effectiveness could eventually be evaluated through measurable criteria, including discrepancies between expected and received transaction counts, financial reconciliation differences, consistency across repeated executions and recovery behavior following controlled failures.
 
-Establishing these validation safeguards also raises a broader architectural consideration concerning where data quality checks should occur throughout the pipeline. The following section examines how **Medallion Architecture** could organize these responsibilities across raw, validated and reporting-ready data.
+As no formal performance baseline has been established, future evaluation would begin by measuring the existing implementation under controlled conditions. Execution time, memory consumption and processing behavior across different dataset sizes could then be compared with those of any subsequently implemented improvements.
 
-## 2. Medallion Architecture
+The proposed investigation begins with data completeness, since the reliability of every subsequent transformation, database operation and business report depends on the information received from the original sources.
 
-Ensuring that all expected transactions are received is the first step toward reliable reporting. Maintaining data quality throughout subsequent transformations and reporting processes is equally important. The Medallion Architecture provides a framework for organizing these responsibilities into Bronze, Silver and Gold layers, with data quality progressively improving at each stage <sup>[7](#ref-7)</sup>.
+# Section 1 — Data Completeness and Safe Database Loading
 
-### Current Limitations
+## 1.1 Limitations
 
-The current pipeline uses Medallion Architecture as a [conceptual representation](https://github.com/Dreizzzyyy/retail-sales-pipeline#how-the-pipeline-maps-to-the-medallion-pattern) of its processing stages, without implementing three dedicated storage layers. Although the [cleaning process](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/Clean_sales.py#L195-L207) enforces row reconciliation, the [SQLite loader](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/load_sales.py#L50-L57) reports invoice counts and financial totals after committing the transaction. Additionally, the [reporting process](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/main.py#L31-L51) generates individual reports without automatically verifying their aggregate totals against validated sales records. Consequently, future changes to reporting queries could introduce discrepancies that remain undetected despite successful pipeline execution.
+The existing pipeline assumes that both input files collectively represent all sales transactions within the intended reporting period. Although the [data ingestion process](src/Clean_sales.py#L11-L27) requires both files to be available, their successful ingestion cannot establish whether every expected transaction has been supplied.
 
-#### Reporting Reconciliation Analysis
+The current [row reconciliation mechanism](src/Clean_sales.py#L195-L207) verifies that the number of received records equals the combined number of accepted invoices, duplicate copies, rejected records and invoice conflicts. For the supplied dataset, all 1,002 incoming records were accounted for, resulting in 1,000 accepted invoices and two duplicate copies.
 
-An independent reconciliation was performed by comparing the aggregate sales from three existing SQL reports against the total stored in SQLite.
+While this mechanism establishes consistency between received and processed records, it relies entirely on information contained within the incoming files. Consequently, transactions omitted before ingestion would remain outside the reconciliation process.
 
-| Reporting output | Total sales including tax | Difference |
-|---|---:|---:|
-| SQLite sales table | 322,966.7490 | — |
-| Sales by branch | 322,966.7490 | 0.0000 |
-| Monthly sales | 322,966.7490 | 0.0000 |
-| Product line sales | 322,966.7490 | 0.0000 |
+This limitation reflects a broader data quality problem concerning the completeness of information [1]. Fan [4] distinguishes between missing attribute values within existing records and the absence of entire records from a database. This distinction is particularly relevant to the Retail Sales Pipeline. A missing invoice total may be recoverable when sufficient financial information remains available, whereas an entirely absent invoice provides no corresponding record from which its existence or monetary value can be determined.
 
-All three reports reconciled successfully across the 1,000 accepted invoices. However, this comparison was performed during the engineering review and is not currently enforced by the pipeline.
+The potential business impact can be illustrated using the project's [branch sales results](README.md#branch-performance). Branch A recorded total sales of 106,200.3705, exceeding Branch B by only 2.6985. Consider a hypothetical scenario in which [invoice 565-17-3836](data/raw/cash_sales.csv?plain=1#L3), representing a Branch A transaction worth 200.2140, was omitted from the source file. Assuming all other transactions remained unchanged, Branch A's reported sales would decrease to 106,000.1565, placing Branch B ahead by 197.5155 and reversing their second- and third-place rankings.
 
-### Potential Solutions
+The implications extend to the database loading process. The [SQLite loader](src/load_sales.py#L31-L57) replaces all existing sales records within a single transaction. Although transactional rollback protects the previous records when an insertion fails [2], an incomplete dataset containing otherwise valid transactions could still be committed successfully. Furthermore, the loader currently performs no explicit check to prevent an unexpectedly empty accepted dataset from replacing existing sales records.
 
-The Medallion Architecture can provide a logical framework for assigning validation responsibilities and defining how the pipeline should respond when data quality checks fail.
+These limitations raise an important engineering question. How could the pipeline establish sufficient confidence in the completeness of incoming transactions before authorizing the replacement of previously validated sales data?
 
-| Layer | Proposed validation | Failure handling | Advantages | Disadvantages |
-|---|---|---|---|---|
-| **Bronze — Raw Data** | Verify source availability, expected columns, reporting periods and source-provided totals. | Suspend processing when required inputs are incomplete. | Identifies source inconsistencies before transformation. | Requires reliable source information and completeness criteria. |
-| **Silver — Validated Data** | Reconcile accepted invoices and monetary totals against records inserted into SQLite before committing. | Roll back the loading transaction when discrepancies are detected. | Protects previously validated records and improves loading reliability. | Introduces additional validation queries and may extend transaction duration. |
-| **Gold — Reporting Data** | Compare aggregate sales reports against validated SQLite sales totals. | Withhold inconsistent reports and record the discrepancy for investigation. | Detects financial discrepancies before reports reach decision-makers. | Matching totals cannot detect every classification or calculation error. |
+## 1.2 Possible Solutions
 
-#### Supporting Technologies
+Assessing data completeness requires establishing what information is expected before determining whether the received dataset satisfies those expectations [1]. In the context of the Retail Sales Pipeline, this could involve examining the structure of incoming files, evaluating historical transaction patterns or comparing received transactions against independently supplied financial information.
 
-| Technology | Potential application |
-|---|---|
-| Python | Coordinate validation checks and handle failures. |
-| pandas | Validate incoming datasets and calculate reconciliation metrics. |
-| SQLite | Enforce database constraints and execute financial reconciliation queries. |
-| Great Expectations | Define and execute reusable data quality expectations. |
-| dbt Core | Implement SQL-based transformations and data quality tests with a compatible database adapter. |
+Schelter et al. [3] describe how data quality constraints and historical observations can support automated validation and anomaly detection. In retail environments, Oracle's Sales Audit documentation [5] also describes the reconciliation of calculated transaction totals against figures supplied by point-of-sale systems.
 
-### Recommended Approach
+Based on these principles, Table 1 compares three methods that could be adapted to the existing pipeline using Python, pandas and SQLite.
 
-Implement **automated reporting reconciliation** using the existing Python and SQLite environment, following the progressive data quality principles described in the Databricks Medallion Architecture documentation <sup>[7](#ref-7)</sup>. Before displaying reports, independently compare the branch, monthly and product-line sales totals against the validated SQLite sales total using integer monetary units, consistent with the financial reconciliation principles described in Oracle Retail Sales Audit <sup>[6](#ref-6)</sup>. Withhold the affected reporting outputs when discrepancies are detected, without introducing additional software licensing or infrastructure costs.
+### Table 1. Comparison of Data Completeness Validation Methods
 
----
-
-Defining validation responsibilities across processing layers establishes a framework for maintaining data quality. The next consideration is how these datasets should be stored, retained and made available for analysis. The following section examines the roles of **staging areas, databases, data warehouses and data lakes** within the retail sales pipeline.
-
-## 3. Data Storage and Warehousing
-
-Reliable retail reporting depends on both the accuracy of processed transactions and the ability to retrieve historical information when business figures require further investigation.
-
-### Current Limitations
-
-The current pipeline stores validated transactions in a local SQLite database, where each successful [database load](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/load_sales.py#L50-L57) replaces the existing sales records. Two consecutive executions using identical source files produced consistent results of 1,000 invoices and total sales of 322,966.7490, demonstrating repeatability under unchanged conditions. However, if a corrected transaction subsequently changes Branch A's reported sales, the database provides no previous version against which the original figures can be directly compared. Although Git preserves the source files and processing code, retrieving earlier reporting data may require reconstructing and executing a previous version of the pipeline.
-
-### Potential Solutions
-
-Different storage approaches address different retail requirements, ranging from temporary transaction preparation to long-term historical analysis.
-
-| Solution | Application to retail operations | Advantages | Disadvantages |
-|---|---|---|---|
-| **Staging Area** <sup>[8](#ref-8)</sup> | Temporarily store incoming sales transactions before validation and loading. | Isolates incoming records and supports investigation of processing errors. | Requires additional storage management and does not inherently preserve reporting history. |
-| **Relational Database** <sup>[9](#ref-9)</sup> | Store validated invoices and branch information using the existing SQLite database. | Supports structured SQL reporting, data integrity and straightforward local deployment. | The current implementation retains only the latest loaded dataset. |
-| **Versioned Database Snapshots** <sup>[10](#ref-10)</sup> | Preserve previous database versions before processing changes that could affect reported sales. | Enables direct comparison of previous and current financial figures. | Consumes additional disk space and requires a retention policy. |
-| **Data Warehouse** <sup>[11](#ref-11)</sup> | Consolidate historical sales, inventory, returns and customer information for business analysis. | Supports consistent reporting and historical analysis across multiple business functions. | Requires additional data modelling, integration and maintenance. |
-| **Data Lake** <sup>[11](#ref-11)</sup> | Retain original sales files, application logs, product images and other business data. | Accommodates diverse data formats and supports future reprocessing. | Requires effective organization, governance and preparation before reliable reporting. |
-| **Data Lakehouse** <sup>[12](#ref-12)</sup> | Combine raw retail data storage with structured analytical tables. | Supports business intelligence and advanced analytics within a shared storage environment. | Introduces additional configuration and maintenance requirements that exceed the current project's demonstrated needs. |
-
-### Recommended Approach
-
-Retain **SQLite and introduce versioned local database snapshots** using Python's existing `sqlite3.Connection.backup()` functionality <sup>[5](#ref-5), [10](#ref-10)</sup>, preserving the last reconciled database before changes to source files or processing logic could affect reported figures. This approach supports the investigation of historical sales discrepancies, consistent with the transaction and financial revision practices described in Oracle Retail Sales Audit <sup>[13](#ref-13)</sup>. Given the current dataset of 1,000 accepted invoices, it provides a practical improvement in data traceability without additional software licensing, subscriptions or infrastructure expenditure.
-
----
-
-Preserving historical data also requires coordinating when validation, database loading, snapshot creation and reporting should occur. The following section examines how **Pipeline Orchestration** could manage these dependencies, automate execution and respond to processing failures.
-
-## 4. Pipeline Orchestration
-
-Preserving historical sales data is only one aspect of pipeline reliability. Equally important is determining how the pipeline should respond when an individual processing stage fails.
-
-### Current Limitations
-
-The current pipeline relies on [main.py](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/main.py#L10-L73) to execute data cleaning, database loading and SQL reporting sequentially. Although execution stops when an error occurs, the pipeline provides no mechanism for independently restarting failed stages. Consequently, a reporting failure after a successful database load requires repeating previously completed operations when restarting the pipeline. Additionally, reporting files from previous executions may remain available, creating a risk that outdated information could be mistaken for current results.
-
-#### Pipeline Failure Analysis
-
-To evaluate this limitation, a controlled failure was simulated by temporarily preventing access to `monthly_sales.sql` after a successful database load, using an isolated copy of the project.
-
-| Processing stage | Execution status | Observed result |
+| Method | Advantages | Limitations |
 |---|---|---|
-| Data cleaning | Successful | 1,000 accepted invoices |
-| SQLite loading | Successful | 322,966.7490 in total sales |
-| Sales by branch | Successful | Branch totals displayed |
-| Monthly sales | Failed | Simulated file access error |
-| Remaining SQL reports | Skipped | Execution terminated |
-| Low-rated invoice export | Skipped | Previous CSV remained available |
+| **A. Rule-Based Input Validation** | Could detect missing columns, unexpected file structures, invalid reporting periods and unexpectedly empty datasets using predefined validation rules. Requires relatively limited changes to the existing pipeline. | Requires maintenance when input requirements change. Structurally valid files may still contain incomplete transaction data. |
+| **B. Historical Data Comparison** | Could identify unusual changes in transaction volumes, sales amounts and payment distributions by comparing incoming datasets with previous reporting periods [3]. | Requires sufficient historical observations. Seasonal demand, promotional activities and legitimate business changes could generate false alerts. |
+| **C. Source Control Total Reconciliation** | Could identify discrepancies by comparing transaction counts and financial totals against independently supplied source figures. Provides a direct basis for investigating differences between expected and processed transactions [5]. | Depends on the availability, accuracy and independence of source figures. Matching aggregate totals may still conceal individual transaction discrepancies. |
 
-Following the simulated failure, all seven SQL queries were independently executed against the existing SQLite database in read-only mode. Every result matched the successful baseline execution, demonstrating that reporting could be recovered without repeating data cleaning or database loading.
+As shown in Table 1, each method addresses a different aspect of data completeness. Rule-based validation evaluates predefined expectations, historical comparison identifies deviations from previous observations, and source control total reconciliation evaluates agreement with independently established figures.
 
-### Potential Solutions
+The suitability of these methods therefore depends on the information available to the pipeline and the level of assurance required before replacing existing sales records.
 
-Pipeline orchestration coordinates task execution, manages dependencies and determines how processing failures should be handled. Several approaches could address the observed limitations.
+## 1.3 Proposed Approach
 
-| Solution | Failure recovery approach | Advantages | Disadvantages |
-|---|---|---|---|
-| **Python-Based Orchestration** <sup>[5](#ref-5)</sup> | Separate processing stages into independently executable tasks and rerun reporting against the existing database. | Uses existing technologies, supports selective execution and requires minimal infrastructure. | Requires custom development of recovery logic, execution tracking and error handling. |
-| **Cron with Python** <sup>[14](#ref-14)</sup> | Schedule Python execution while delegating failure detection and recovery to application logic. | Lightweight scheduling with minimal resource requirements. | Provides no native task dependency management or stage-level recovery. |
-| **Apache Airflow** <sup>[15](#ref-15), [16](#ref-16)</sup> | Define cleaning, loading and reporting as separate tasks with dependencies and configurable retries. | Provides workflow visualization, execution history, dependency management and task-level recovery. | Requires additional services, configuration, computing resources and ongoing maintenance. |
+We propose combining **Rule-Based Input Validation (Method A)** with **Source Control Total Reconciliation (Method C)** whenever independent source figures are available.
 
-### Recommended Approach
+The theoretical basis for this approach follows the concept of relative information completeness discussed by Fan [4], in which the completeness of available information can be assessed in relation to additional knowledge about the expected data. Within the proposed pipeline, this knowledge could consist of predefined input requirements, reporting periods and independently supplied transaction summaries.
 
-Introduce **Python-based pipeline orchestration** by separating data cleaning, database loading and reporting into independently executable stages, following the restart and recovery principles demonstrated in Oracle Retail Sales Audit <sup>[17](#ref-17)</sup>. The controlled failure analysis demonstrated that all seven SQL reports could be reproduced from the existing database without reprocessing the source files. Recording successful stages, verifying the corresponding database version and releasing reconciled reports only after successful completion would improve operational reliability without introducing additional licensing or infrastructure costs.
+The first stage would introduce additional validation checks within the existing [data cleaning process](src/Clean_sales.py). Both payment files would be examined for their expected columns, reporting periods and transaction availability. The pipeline would also verify that the accepted dataset contains records before authorizing database replacement. Any violation of mandatory input requirements would prevent the loading process from proceeding.
+
+The second stage would compare processed transactions against independently supplied control totals, following the reconciliation principles described in Oracle Retail Sales Audit [5]. These figures could include expected invoice counts and tax-inclusive sales amounts for each branch and payment channel within the same reporting period.
+
+For example, the current practice dataset contains [345 cash records and 657 electronic payment records](README.md#raw-data-overview). After duplicate removal, these correspond to 344 and 656 unique invoices, respectively. If independently supplied transaction summaries were available, they could provide a reference against which the processed invoice counts and monetary totals could be evaluated. Rejected invoices and conflicting records would need to be accounted for separately when investigating discrepancies.
+
+The final validation decision would occur within the [SQLite loading process](src/load_sales.py#L31-L57), before the existing sales records are deleted. An unexpectedly empty accepted dataset, a failed mandatory validation check or an unresolved discrepancy against required control totals would prevent database replacement and preserve the previous sales records. The existing transaction mechanism would continue to provide rollback protection against database insertion failures [2].
+
+When independent control totals are unavailable, the pipeline could still perform rule-based validation. However, transaction completeness would remain unverified, and database replacement could require explicit review before proceeding. This distinction would prevent successful structural validation from being interpreted as confirmation that every expected transaction had been received.
+
+Historical data comparison could be introduced as a supplementary monitoring mechanism once sufficient observations from comparable reporting periods become available. The current practice dataset covers January through March 2019, providing limited evidence from which to establish reliable expectations for recurring seasonal patterns or long-term transaction volumes.
+
+The proposed approach would preserve the existing Python, pandas and SQLite architecture without requiring additional software dependencies. Its principal trade-offs would involve maintaining validation rules, obtaining reliable source information and managing exceptions when discrepancies occur.
+
+If implemented, its effectiveness could be evaluated using controlled datasets containing deliberately omitted transactions, unexpected empty batches, mismatched reporting periods and legitimate changes in transaction volume. Evaluation would examine the proportion of incomplete datasets correctly identified, the frequency of valid datasets incorrectly rejected and the preservation of previously validated sales records following unsuccessful validation.
+
+Establishing confidence in the completeness of incoming transactions would provide the foundation for examining the accuracy of their individual financial values, particularly when invoice totals are missing or inconsistent with their recorded tax amounts.
 
 ---
+# References
+[1] Government Data Quality Hub, “The Government Data Quality Framework,” GOV.UK, Dec. 3, 2020. Accessed Dec. 30, 2026.
 
-Effective failure recovery also depends on identifying when an error occurred, which processing stage was affected and whether the pipeline completed successfully. These requirements introduce the importance of **pipeline logging and monitoring** in maintaining reliable data operations.
+[2] Python Software Foundation, “sqlite3 — DB-API 2.0 interface for SQLite databases,” Python 3.14 Documentation, sec. “How to use the connection context manager.” Accessed Dec. 30, 2026.
 
-## References
+[3] S. Schelter, D. Lange, P. Schmidt, M. Celikel, F. Biessmann, and A. Grafberger, “Automating Large-Scale Data Quality Verification,” Proceedings of the VLDB Endowment, vol. 11, no. 12, pp. 1781–1794, 2018, doi: 10.14778/3229863.3229867.
 
-1. <a name="ref-1"></a>Apache Airflow. [Asset-Aware Scheduling — Multiple assets](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html#multiple-assets).
-2. <a name="ref-2"></a>SQLite. [UPSERT](https://www.sqlite.org/lang_upsert.html).
-3. <a name="ref-3"></a>Debezium. [Debezium Architecture](https://debezium.io/documentation/reference/stable/architecture.html).
-4. <a name="ref-4"></a>Apache Spark. [Structured Streaming Programming Guide](https://spark.apache.org/docs/latest/streaming/index.html).
-5. <a name="ref-5"></a>Python Software Foundation. [sqlite3 — DB-API 2.0 interface for SQLite databases](https://docs.python.org/3/library/sqlite3.html).
-6. <a name="ref-6"></a>Oracle. [Sales Audit Overview](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rsaat/sales-audit-overview.htm). Oracle Retail Merchandising Foundation Cloud Service.
-7. <a name="ref-7"></a>Databricks. [What is the medallion lakehouse architecture?](https://docs.databricks.com/aws/en/lakehouse/medallion).
-8. <a name="ref-8"></a>Microsoft. [Load tables in a dimensional model — Stage data](https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-load-tables).
-9. <a name="ref-9"></a>SQLite. [Appropriate Uses for SQLite](https://www.sqlite.org/whentouse.html).
-10. <a name="ref-10"></a>SQLite. [SQLite Online Backup API](https://www.sqlite.org/backup.html).
-11. <a name="ref-11"></a>Amazon Web Services. [Data Lake vs. Data Warehouse vs. Data Mart](https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/).
-12. <a name="ref-12"></a>Databricks. [What is a data lakehouse?](https://docs.databricks.com/aws/en/lakehouse/).
-13. <a name="ref-13"></a>Oracle. [View Audit Trail — Oracle Retail Sales Audit](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rsaat/view-audit-trail.htm).
-14. <a name="ref-14"></a>Linux Manual Pages. [crontab — Schedule the execution of programs](https://man7.org/linux/man-pages/man5/crontab.5.html).
-15. <a name="ref-15"></a>Apache Airflow. [Tasks and Task Dependencies](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html).
-16. <a name="ref-16"></a>Apache Airflow. [Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html).
-17. <a name="ref-17"></a>Oracle. [Retail Sales Audit — Restart and Recovery](https://docs.oracle.com/en/industries/retail/retail-merchandising-foundation-cloud/latest/rmsoa/sales-audit.htm#GUID-41630B9B-5EE1-426F-AE93-7D07BB12B069).
+[4] W. Fan, “Data Quality: Theory and Practice,” in Web-Age Information Management, Lecture Notes in Computer Science, vol. 7418, Springer, 2012, pp. 1–16, doi: 10.1007/978-3-642-32281-5_1.
+
+[5] Oracle Corporation, “Sales Audit Overview,” Oracle Retail Merchandising Foundation Cloud Service, Oracle Retail Sales Audit Documentation. Accessed Dec. 30, 2026.
