@@ -39,35 +39,60 @@ One e-wallet invoice at Branch B, `303-96-2227`, appears twice. Counting both co
 
 Count each accepted invoice once, flag recovered totals, and keep each sale traceable to its original file and row.
 
-## Key findings
+## Key Findings
+
+The analysis covers **1,000 validated invoices** across three retail branches from January 1 through March 30, 2019, representing total tax-inclusive sales of **322,966.7490**.
 
 ### Branch performance
 
-**Branch A recorded the most purchases, while Branch C led in sales.** Despite recording 12 fewer invoices, C outsold A by 4,368.3360.
+| Branch | Invoices | Total sales | Average invoice value |
+|---|---:|---:|---:|
+| C | 328 | 110,568.7065 | 337.10 |
+| A | 340 | 106,200.3705 | 312.35 |
+| B | 332 | 106,197.6720 | 319.87 |
 
-| Branch | Invoices | Sales including tax |
-|---|---:|---:|
-| C | 328 | 110,568.7065 |
-| A | 340 | 106,200.3705 |
-| B | 332 | 106,197.6720 |
+**Branch C generated the highest sales despite recording the fewest transactions.** Its higher average invoice value explains how it outperformed branches with greater transaction volumes.
 
-[Sales by branch](sql/sales_by_branch.sql) · [Invoice counts by branch](sql/payment_share_by_branch.sql)
+Average invoice values are calculated by dividing each branch's tax-inclusive sales by its invoice count, rounded to two decimal places.
 
-### Sales, payments, and ratings
+[Sales by branch](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/sql/sales_by_branch.sql) · [Invoice counts by branch](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/sql/payment_share_by_branch.sql)
 
-- **Monthly sales** fell from 116,291.8680 in January to 97,219.3740 in February, then rose to 109,455.5070 in March.
-- **Food and beverages** led all product lines with 56,144.8440 in sales including tax. Its average rating was 7.12 across 173 recorded ratings.
-- **Electronic payments** accounted for most purchases at every branch, ranging from 62.20% at C to 67.65% at A.
-- **VIP purchases** averaged 327.79 per invoice, compared with 318.12 for Regular purchases.
-- **150 of the 992 rated invoices** received a score below 5.
+### Monthly sales trends
 
-### Why one duplicate mattered
+| Reporting period | Total sales |
+|---|---:|
+| January 2019 | 116,291.8680 |
+| February 2019 | 97,219.3740 |
+| March 1–30, 2019 | 109,455.5070 |
 
-Branch A finished just **2.6985** ahead of Branch B. The same 1,022.49 payment appears on [line 368](data/raw/electronic_payments.csv?plain=1#L368) and [line 435](data/raw/electronic_payments.csv?plain=1#L435) under invoice `303-96-2227`. The pipeline counted it once.
+January recorded the highest sales during the observed period. Sales declined in February before recovering in March.
 
-Counting that payment twice would have raised Branch B’s sales to **107,220.1620**, moving it ahead of Branch A into second place.
+[View monthly sales query](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/sql/monthly_sales.sql)
 
-[Explore all seven SQL reports](#sql-reports)
+### Product, payment and customer insights
+
+| Business area | Key finding |
+|---|---|
+| Product performance | Food and beverages led sales with 56,144.8440 and an average rating of 7.12 across 173 recorded ratings. |
+| Payment preferences | Electronic payments represented the majority of purchases across all three branches, ranging from 62.20% to 67.65%. |
+| Customer spending | VIP invoices averaged 327.79, compared with 318.12 for Regular customers. |
+| Customer ratings | 150 of the 992 rated invoices received a score below 5. |
+
+### Business impact of data quality
+
+A single duplicated transaction could have changed the branch sales rankings.
+
+Invoice `303-96-2227`, worth 1,022.49, appeared twice in the electronic payments dataset on [line 368](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/data/raw/electronic_payments.csv?plain=1#L368) and [line 435](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/data/raw/electronic_payments.csv?plain=1#L435).
+
+| Scenario | Branch A sales | Branch B sales | Second place |
+|---|---:|---:|---|
+| Duplicate included | 106,200.3705 | 107,220.1620 | Branch B |
+| Duplicate removed | 106,200.3705 | 106,197.6720 | Branch A |
+
+> [!IMPORTANT]
+> Branch A finished only **2.6985** ahead of Branch B. Counting the duplicated transaction twice would have reversed their rankings, demonstrating how a single data quality issue can influence business performance comparisons.
+
+[Explore all seven SQL reports](https://github.com/Dreizzzyyy/retail-sales-pipeline#sql-reports)
 
 ## Pipeline Architecture
 
