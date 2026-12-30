@@ -468,39 +468,73 @@ The loader performs deletion and insertion within a single SQLite transaction. I
 
 ## Unit and Integration Testing
 
-The project uses `pytest` to verify data transformation rules, detect invalid inputs and confirm that repeated database loads preserve invoice counts and sales totals.
-
-### Test Coverage
-
-The test suite contains five unit tests and one integration test.
-
-- **Unit tests** verify individual functions using controlled inputs and expected outputs.
-- **Integration testing** verifies how the SQLite loader interacts with a temporary database.
-
-| Test scenario | Test type | Expected behaviour |
-|---|---|---|
-| [Payment standardization](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_payments.py) | Unit | Convert `CC` to `Credit card` |
-| [Missing-total recovery](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_money_rules.py) | Unit | Recover an invoice total of 105 from a tax amount of 5 when the tax rule is verified |
-| [Missing rating](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_rating_rules.py) | Unit | Accept a blank rating |
-| [Invalid rating](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_rating_rules.py) | Unit | Reject a rating of 11, which exceeds the permitted range of 1–10 |
-| [Invoice conflict detection](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_invoice_rules.py) | Unit | Flag both versions of an invoice with the same ID but different transaction details |
-| [Repeated SQLite loading](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_safe_rerun.py) | Integration | Preserve the invoice count and total sales amount after loading the same input twice |
+The project uses `pytest` to verify individual business rules and repeatable SQLite loading through five unit tests and one integration test.
 
 ### Run the Tests
+
+After installing the project dependencies, execute the following command from the project root.
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-### Test Results
+The tests can run independently without executing the full pipeline.
 
-| Test type | Passed | Failed |
+**Verified test results**
+
+```text
+......                                                     [100%]
+6 passed in 0.45s
+```
+
+### Unit Testing
+
+Unit tests isolate individual transformation and validation rules using controlled inputs.
+
+| Test scenario | Input | Expected result |
+|---|---|---|
+| [Payment standardization](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_payments.py) | `CC` in electronic payments | Converted to `Credit card` |
+| [Missing-total recovery](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_money_rules.py) | Tax of 5 with a verified tax rule | Total recovered as 105 and flagged as recovered |
+| [Missing rating](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_rating_rules.py) | Blank rating | Accepted |
+| [Invalid rating](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_rating_rules.py) | Rating of 11 | Rejected |
+| [Invoice conflict detection](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_invoice_rules.py) | Same valid invoice ID across two branches | Both records flagged as conflicts |
+
+### Integration Testing
+
+The integration test verifies that processing the same accepted invoice twice preserves the invoice count and sales total.
+
+It performs four steps.
+
+1. Creates a temporary project directory and copies the SQL files.
+2. Generates a sample invoice with a tax-inclusive total of 105.
+3. Executes the actual SQLite loader twice.
+4. Queries the database after each execution to verify the invoice count and sales total.
+
+| Verification metric | First load | Second load |
 |---|---:|---:|
-| Unit tests | 5 | 0 |
-| Integration tests | 1 | 0 |
-| **Total** | **6** | **0** |
+| Invoice count | 1 | 1 |
+| Stored monetary units | 1,050,000 | 1,050,000 |
+| Sales including tax | 105.0000 | 105.0000 |
 
-> [!NOTE]
-> The integration test uses a single sample invoice and a temporary SQLite database to verify repeatable loading without affecting the project's reporting database.
+> [!TIP]
+> **Repeatable loading checkpoint**
+>
+> Both executions preserved the expected invoice count and sales total without accumulating duplicate transactions. The test uses a temporary SQLite database to protect the project's reporting database.
+
+[View the integration test](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/tests/test_safe_rerun.py)
+
+### Current Test Coverage Limitations
+
+The automated test suite currently covers selected transformation rules and repeated SQLite loading.
+
+The following scenarios remain outside automated test coverage.
+
+- End-to-end pipeline execution using both source datasets.
+- Database rollback following a failed insertion.
+- Empty or incomplete input batches.
+- SQL report accuracy.
+- Complete coverage of all ten validation rules.
+
+Full pipeline rerun verification is documented separately under [Local Setup and Pipeline Execution](#local-setup-and-pipeline-execution).
 
 [View the complete test suite](https://github.com/Dreizzzyyy/retail-sales-pipeline/tree/main/tests)
