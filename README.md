@@ -307,53 +307,68 @@ Record counts reflect the supplied practice dataset.
 
 ## Data Validation and Reconciliation
 
-Before loading invoices into SQLite, the pipeline validates transaction details, checks financial consistency and accounts for every input row. These safeguards help prevent inaccurate sales figures, misleading rating averages and unexpected record loss.
+The pipeline validates individual transactions and reconciles incoming records before loading them into SQLite. An independent comparison against the original dataset also verified the accuracy of the recovered invoice totals.
 
-### Validation Rules
+### Automated Validation Rules
 
-Each invoice must pass ten validation checks across six areas before it can be accepted.
+Each invoice must pass ten validation checks across six areas before acceptance.
 
-| Validation area | Acceptance criteria | Business purpose |
-|---|---|---|
-| Invoice ID | Matches the `000-00-0000` format | Maintain consistent transaction identification |
-| Transaction date | Represents a valid calendar date | Support accurate monthly sales reporting |
-| Invoice total | Greater than zero | Prevent invalid sales amounts from entering reports |
-| Tax consistency | Total equals tax × 21 | Detect inconsistencies between recorded tax and invoice totals |
-| Customer rating | Blank or numeric between 1 and 10 | Retain valid sales without distorting rating averages |
-| Categorical fields | Branch, customer type, gender, payment method and product line match predefined values | Maintain consistent grouping across business reports |
+| Validation area | Acceptance criteria |
+|---|---|
+| Invoice ID | Matches the `000-00-0000` format |
+| Transaction date | Represents a valid calendar date |
+| Invoice total | Greater than zero |
+| Tax consistency | Total equals tax × 21 |
+| Customer rating | Blank or numeric between 1 and 10 |
+| Categorical fields | Branch, customer type, gender, payment method and product line match predefined values |
+
+[Explore all ten validation rules](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/docs/pipeline-walkthrough.md#phase-6--data-validation)
 
 ### Row Reconciliation
 
-The pipeline reads 345 rows from `cash_sales.csv` and 657 rows from `electronic_payments.csv`, producing **1,002 input records**.
+The pipeline accounts for every received record across four processing outcomes.
 
-After removing duplicate copies, the pipeline separates invoices with conflicting details from records that fail validation. Every input row must belong to one of four outcomes.
-
-| Outcome | Rows | Handling |
+| Outcome | Records | Handling |
 |---|---:|---|
-| Accepted invoices | 1,000 | Written to `accepted_sales.csv` for SQLite loading |
+| Accepted invoices | 1,000 | Exported for SQLite loading |
 | Duplicate copies | 2 | Removed to prevent double counting |
-| Rejected records | 0 | Written to `rejected_rows.csv` with the failed validation checks |
-| Invoice conflicts | 0 | Written to `review_conflicts.csv` with source details and a reason for review |
-| **Total accounted for** | **1,002** | **Matches the original input count** |
+| Rejected records | 0 | Exported with failed validation checks |
+| Invoice conflicts | 0 | Isolated for manual review |
+| **Total accounted for** | **1,002** | **Matches the received input count** |
 
-### Reconciliation Checkpoint
+If the reconciliation fails, the pipeline raises a `ValueError` and stops before database loading.
 
-The pipeline compares the original input count against the sum of all four outcomes.
+### Independent Financial Verification
 
-```text
-Raw records = Accepted + Duplicates + Rejected + Conflicts
+To evaluate the accuracy of the recovery process, an independent audit compared the final invoice totals against the [original supermarket sales dataset](https://github.com/deepakorani/Supermarket-Sales-Kaggle-Dataset/blob/0e11461b999b4a773ad05baf3b29ca7ccd33eca9/supermarket_sales.csv).
 
-      1,002 = 1,000    + 2          + 0        + 0
-```
+Invoices were matched by invoice ID, with monetary values compared at four-decimal precision.
 
-If the counts differ, the pipeline raises a `ValueError` and stops before loading invoices into SQLite.
+| Verification metric | Result |
+|---|---:|
+| Original invoices | 1,000 |
+| Validated invoices | 1,000 |
+| Matching invoice totals | 1,000 |
+| Financial discrepancies | 0 |
+| Recovered invoice totals | 21 |
+| Correctly recovered totals | 21 |
+| Total recovered sales | 7,995.6030 |
+| **Recovery accuracy on the supplied dataset** | **100%** |
 
-Among the 1,000 accepted invoices, **21 missing totals were recovered** using the verified tax relationship. Eight invoices retained a missing rating, leaving **992 recorded ratings** available for analysis.
+> [!TIP]
+> **Financial verification checkpoint**
+>
+> All 21 recovered invoice totals matched their original transaction amounts, preserving 7,995.6030 in tax-inclusive sales.
 
-> [!IMPORTANT]
-> All 1,002 input records were accounted for, with no unexplained record loss. Only the 1,000 accepted invoices were loaded into SQLite.
+This independent verification was performed separately during the engineering review and is currently outside the automated pipeline.
 
-[View the validation implementation](src/Clean_sales.py#L127-L207) · [Explore the detailed pipeline walkthrough](docs/pipeline-walkthrough.md#phase-6--data-validation)
+### Current Validation Limitations
+
+Row reconciliation confirms that every received record has been accounted for. It cannot independently establish whether the source files contain every expected transaction.
+
+An incomplete dataset can therefore pass reconciliation while producing inaccurate business results.
+
+[View validation implementation](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/src/Clean_sales.py#L173-L207) · [Explore engineering limitations and proposed improvements](https://github.com/Dreizzzyyy/retail-sales-pipeline/blob/main/IMPROVEMENTS.md)
 
 ## SQL Reports
 
