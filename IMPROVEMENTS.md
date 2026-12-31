@@ -162,7 +162,27 @@ Although group-specific validation could reduce the impact of isolated discrepan
 
 Under the proposed approach, the [existing recovery function](src/money_rules.py) would continue reconstructing genuinely missing invoice totals when the financial relationship has been successfully verified. Transactions containing inconsistent monetary values, unreadable financial information or insufficient evidence for recovery would be identified for further investigation.
 
-Following the distinction between data consistency and accuracy discussed by Fan [4], financial review would seek independent evidence whenever the validity of a transaction cannot be established through the existing rules. Such evidence could include original transaction records, sales receipts or independently maintained financial summaries, where available. Aggregate summaries could help identify discrepancies, while individual transaction records would be required to verify specific invoice amounts.
+Following the distinction between data consistency and accuracy discussed by Fan [4], financial validation would distinguish between the successful reconstruction of a missing invoice total and the independent confirmation of its accuracy.
+
+The existing [financial recovery function](src/money_rules.py#L1-L6) calculates missing invoice totals using the recorded tax amount. The subsequent [financial validation process](src/Clean_sales.py#L129-L140) evaluates the reconstructed value using the same mathematical relationship. Consequently, an incorrect tax amount could produce a financially inaccurate invoice total that remains mathematically consistent with the recorded tax.
+
+An additional limitation arises when individual financial errors offset one another. Consider [invoice 885-56-0389](data/raw/cash_sales.csv?plain=1#L60) and [invoice 541-89-9860](data/raw/cash_sales.csv?plain=1#L108) from the supplied cash sales dataset. Both transactions occurred in February 2019 at Branch C, involved VIP customers and belonged to the Fashion accessories product line.
+
+Their recorded tax amounts of 2.6175 and 12.0720 produce recovered invoice totals of 54.9675 and 253.5120, respectively. Both amounts agree with their corresponding transactions in the [original supermarket sales dataset](README.md#independent-financial-verification).
+
+Consider a hypothetical scenario in which the first tax amount increased by 1.0000 while the second decreased by 1.0000, with all other transaction attributes remaining unchanged. Applying the existing recovery calculation would produce invoice totals of 75.9675 and 232.5120. Although the individual invoices would contain financial errors of equal magnitude and opposite direction, their combined sales amount would remain 308.4795.
+
+Because both transactions share the relevant reporting categories, these offsetting errors would preserve the financial aggregates produced by the existing [SQL reports](sql/). Aggregate reconciliation could therefore succeed while both individual invoice amounts remained inaccurate.
+
+To address this limitation, we propose extending the existing [invoice recovery indicator](sql/schema.sql#L16) with a separate financial verification status for reconstructed transactions.
+
+A recovered invoice would initially be classified as **Reconstructed** when its missing total had been calculated using the verified financial relationship. Where reliable transaction-level evidence was available, the recovered amount would be compared against the corresponding independently recorded invoice total using the invoice identifier and the existing four-decimal monetary precision.
+
+A matching amount would receive an **Independently Verified** status, while a difference would receive a **Discrepancy Identified** status and require financial investigation. Where independent evidence was unavailable, the invoice would retain its reconstructed status, allowing the remaining uncertainty to be communicated explicitly.
+
+Independent evidence could include original transaction records, sales receipts or separately maintained point-of-sale records. Aggregate financial summaries would remain useful for identifying broader discrepancies, although they could not independently establish the accuracy of every reconstructed transaction.
+
+The proposed verification process would preserve the distinction between financial reconstruction and independent confirmation while maintaining the existing recovery calculation for transactions satisfying the established financial rules.
 
 The proposed review process would extend the existing [rejected-record handling mechanism](src/Clean_sales.py#L183-L193) by recording the affected invoice identifier, original financial values, source filename, source row and reason for investigation. Following the interactive audit principles described in Oracle Retail Sales Audit [5], identified financial discrepancies would remain subject to investigation until sufficient evidence supported their resolution.
 
@@ -565,6 +585,22 @@ Controlled authorization scenarios would subsequently examine whether an explici
 The evaluation would also examine missing authorization records, authorization records associated with previous executions and accepted datasets modified after validation. Each scenario would determine whether the loader prevents unauthorized replacement and preserves the previously committed sales records.
 
 Expected database contents, authorization decisions, completeness classifications and publication states would be established independently before each experiment, following the testing principles discussed by Barr et al. [8]. The observed outcomes would then be compared against these expectations to evaluate the effectiveness of the proposed authorization mechanism.
+
+Financial recovery experiments would additionally examine whether the proposed validation mechanisms could identify inaccurate reconstructed invoice totals when aggregate financial information remained unchanged.
+
+Following the principle of independently established expected outcomes discussed by Barr et al. [8], the original transaction amounts would be retained separately from the controlled input datasets and used as reference values during evaluation.
+
+The first experiment would introduce an incorrect positive tax amount into an invoice containing a missing total. The evaluation would examine whether the resulting reconstructed amount satisfied the existing financial relationship and whether independent invoice-level verification identified the discrepancy.
+
+The second experiment would reproduce the hypothetical offsetting financial errors described in Section 2.3 using controlled copies of invoices `885-56-0389` and `541-89-9860`. The tax amount of one transaction would be increased by 1.0000, while the other would be decreased by the same amount.
+
+The evaluation would examine whether aggregate financial reconciliation continued to produce matching sales totals and whether independent invoice-level verification identified both incorrect recovered amounts. The expected protective behavior would include recording both discrepancies, suspending database replacement and preserving the previously validated database state.
+
+A further experiment would examine the same financial conditions without providing independent invoice-level evidence to the pipeline. The original transaction values would remain available exclusively to the evaluator. This arrangement would allow the evaluation to determine whether the pipeline correctly retained the reconstructed status and avoided classifying unsupported financial values as independently verified.
+
+An unchanged copy of the original dataset would serve as a control condition to examine whether the proposed verification process incorrectly identified discrepancies in previously confirmed invoice totals.
+
+Evaluation would record the number of correctly identified financial discrepancies, undetected incorrect recoveries, valid recoveries incorrectly flagged for investigation and reconstructed transactions remaining without independent confirmation.
 
 **Increasing data volumes** would examine how execution time and memory consumption change as the number of transactions increases. Larger synthetic datasets would preserve the existing schema, financial relationships and representative data quality conditions.
 
