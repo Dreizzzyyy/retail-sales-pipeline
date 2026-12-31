@@ -272,7 +272,17 @@ The comparison process could use the existing pandas library and its `assert_fra
 
 Reporting-period information would also be included alongside monthly results. Displaying the observed transaction date range and the expected reporting period, when available, could help users distinguish complete reporting periods from partial observations. The observed date range alone would remain insufficient to establish transaction completeness.
 
-The proposed verification process would occur before reporting results were released to users. If a required comparison failed, the affected reporting outputs would be withheld, and the discrepancy would be recorded for investigation. The previously validated database would remain available, while unsuccessful reporting executions would be clearly distinguished from completed runs.
+The proposed verification process would occur before reporting results were released to users. All seven SQL reports would be treated as a single reporting set associated with the same pipeline execution, validated transaction population and reporting period.
+
+Publication would require successful generation of all required reports and completion of the applicable reconciliation checks. If any required comparison failed, the complete reporting set associated with that execution would be withheld, and the discrepancy would be recorded for investigation.
+
+This policy would help prevent users from combining financial information generated during different pipeline executions. The most recently published reporting set would remain available until a subsequent reporting execution satisfied all publication requirements.
+
+A reporting failure occurring after a successful database replacement would leave the newly committed sales records intact. The execution record would distinguish the latest successfully loaded database state from the latest successfully published reporting state, allowing reporting operations to be recovered independently.
+
+Each published reporting set would also communicate its reporting period, execution identifier, transaction completeness status and the verification status of reconstructed financial information. This approach would follow the data quality communication principles described in the Government Data Quality Framework [1], which emphasize providing users with sufficient information to understand the quality and limitations of available data.
+
+Where exceptional authorization had permitted processing without independent completeness confirmation, the published reports would retain the unverified completeness classification established in Section 1.3. Similarly, reconstructed invoice amounts awaiting independent confirmation would remain distinguishable from independently verified amounts, as proposed in Section 2.3.
 
 An important limitation of this approach is that both calculation paths would originate from the same accepted transaction population. Agreement between SQL and pandas could provide evidence of reporting consistency, but it could not independently establish the accuracy or completeness of the original source transactions. These responsibilities would remain dependent on the preceding validation stages.
 
@@ -386,17 +396,33 @@ Backup integrity would require verification before a snapshot could be considere
 
 ### Controlled Report Publication
 
-The proposed recovery process would complement the financial reconciliation mechanisms described in Section 3 by separating report generation from report publication.
+The proposed recovery process would complement the financial reconciliation mechanisms described in Section 3 by separating report generation, verification and publication into distinct operations.
 
-Generated reports would initially be associated with their corresponding execution identifier and retained until all required reporting validation checks had completed successfully.
+The [existing reporting implementation](main.py#L31-L73) displays six SQL summaries in the terminal and exports the low-rated invoice report to a CSV file. Although this arrangement supports immediate analysis, the terminal summaries are not retained as independently accessible reporting outputs. Consequently, preserving previously published results would require persistent storage of the complete reporting set.
 
-The six terminal summaries would be prepared before being displayed, while the low-rated invoice CSV would initially be written to a separate execution-specific location. Once reconciliation had succeeded, the pipeline could update a publication record identifying the latest successfully verified reporting outputs.
+We propose introducing versioned report storage within the existing local filesystem. Each reporting execution would generate all seven reporting outputs within a separate directory associated with its execution identifier. Reporting retries would use separate attempt identifiers to prevent incomplete recovery operations from overwriting previously published results.
 
-Python's `os.replace()` functionality supports atomic file replacement under applicable filesystem conditions [16]. This functionality could be used to update a single publication record after all corresponding reporting outputs had been successfully generated and verified.
+The six terminal summaries could be retained as structured CSV files alongside the existing low-rated invoice export. The terminal would continue providing immediate access to the reporting results by displaying the successfully published outputs.
 
-If an interruption occurred before publication, the previous verified reporting outputs would remain available. Users would be informed that the latest reporting attempt was incomplete and provided with the reporting period and execution identifier of the last successfully published results.
+Each reporting directory would also contain a metadata record identifying the pipeline execution, reporting attempt, observed transaction period, publication eligibility, invoice count, financial control total and individual reconciliation outcomes.
 
-This distinction would allow users to determine whether a report represents the latest attempted execution or the most recently verified reporting period.
+The metadata would additionally preserve the transaction completeness classification proposed in Section 1.3 and the financial verification outcomes proposed in Section 2.3. These could include the number and monetary value of reconstructed invoices awaiting independent confirmation. Such information would allow users to interpret the reporting results within their documented data quality limitations [1].
+
+Once all seven reports had been generated, the pipeline would verify that every required output was present, readable and associated with the intended execution. Publication would proceed only after the applicable financial reconciliation and reporting accuracy checks had completed successfully.
+
+A separate publication record would identify the latest successfully reconciled reporting set. This record could contain the execution identifier, reporting attempt identifier, publication timestamp, reporting period and location of the corresponding reporting directory.
+
+Python's `os.replace()` functionality supports atomic file replacement when the operation succeeds under the applicable filesystem conditions [16]. The proposed implementation could prepare an updated publication record in a temporary file within the same directory and replace the existing publication record after successful verification.
+
+The atomic replacement would apply exclusively to the publication record. Consistency across the seven reporting outputs would depend on completing and preserving the corresponding reporting directory before updating that record. Published reporting directories would remain unchanged while available to users.
+
+Reporting consumers would resolve the publication record once when accessing a reporting set and retrieve all corresponding outputs from the identified directory. This would help prevent individual reports from being retrieved from different executions during a subsequent publication.
+
+If an interruption occurred before the publication record was updated, the previous successfully published reporting set would remain available. Where no previous publication existed, the pipeline would communicate that no completed reporting set was available.
+
+If an interruption occurred after publication but before all terminal summaries had been displayed, the complete reporting outputs would remain accessible through the published reporting directory. The display operation could subsequently be repeated without requiring another database replacement.
+
+The proposed mechanism would preserve the distinction between a successfully committed database state, a successfully reconciled reporting set and the successful presentation of results to users.
 
 ### Implementation Trade-offs and Evaluation
 
@@ -405,6 +431,16 @@ The proposed approach would introduce additional responsibilities associated wit
 Given the current dataset of 1,000 accepted invoices and the absence of an established performance baseline, the computational advantages of selective recovery remain unverified. A controlled full-pipeline rerun may remain sufficient for some failure scenarios, particularly when the cost of repeating completed operations is relatively low.
 
 If implemented, the proposed mechanisms could be evaluated through controlled interruptions during data cleaning, database loading, financial reconciliation and report publication. Evaluation would examine recovery time, repeated processing operations, preservation of previously validated sales records, consistency between execution records and database states, successful restoration of database snapshots and the prevention of incomplete report publication.
+
+Controlled report publication would introduce additional storage and maintenance requirements because previous reporting outputs and their associated metadata would be retained. A retention policy would therefore be required to determine how long historical reporting sets should remain available. Cleanup operations would need to preserve the currently published reporting set and any reporting versions still required for recovery or investigation.
+
+Publication testing would examine interruptions occurring before report generation was complete, during financial reconciliation, immediately before publication record replacement and immediately after successful publication.
+
+The evaluation would verify whether unsuccessful publication attempts preserved the previous reporting set, whether successfully published outputs remained accessible following interrupted terminal display and whether every report retrieved through the publication record belonged to the same execution and reporting attempt.
+
+Additional scenarios would examine the first pipeline execution, when no previous reporting set existed, and subsequent executions containing unverified transaction completeness or reconstructed financial amounts awaiting independent confirmation.
+
+Expected publication states would be established before each experiment, following the software testing principles discussed by Barr et al. [8]. Evaluation would examine incomplete reporting sets released to users, inconsistencies between publication metadata and reporting contents, successful retrieval of previously published results and the additional storage requirements associated with retaining historical outputs.
 
 The reliability of these mechanisms would ultimately depend on their behavior under both expected and exceptional processing conditions. Systematic automated testing and reproducible execution environments would therefore be necessary to evaluate whether the proposed safeguards operate as intended.
 
