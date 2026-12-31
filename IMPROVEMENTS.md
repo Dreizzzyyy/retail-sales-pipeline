@@ -82,9 +82,19 @@ The second stage would compare processed transactions against independently supp
 
 For example, the current practice dataset contains [345 cash records and 657 electronic payment records](README.md#raw-data-overview). After duplicate removal, these correspond to 344 and 656 unique invoices, respectively. If independently supplied transaction summaries were available, they could provide a reference against which the processed invoice counts and monetary totals could be evaluated. Rejected invoices and conflicting records would need to be accounted for separately when investigating discrepancies.
 
-The final validation decision would occur within the [SQLite loading process](src/load_sales.py#L31-L57), before the existing sales records are deleted. An unexpectedly empty accepted dataset, a failed mandatory validation check or an unresolved discrepancy against required control totals would prevent database replacement and preserve the previous sales records. The existing transaction mechanism would continue to provide rollback protection against database insertion failures [2].
+The final validation decision would occur within the [SQLite loading process](src/load_sales.py#L31-L57), before the existing sales records are deleted. We propose introducing an explicit database replacement authorization policy that would determine whether an incoming dataset satisfies the conditions required for replacing previously validated sales information.
 
-When independent control totals are unavailable, the pipeline could still perform rule-based validation. However, transaction completeness would remain unverified, and database replacement could require explicit review before proceeding. This distinction would prevent successful structural validation from being interpreted as confirmation that every expected transaction had been received.
+Automatic authorization would require successful completion of all mandatory input and financial validation checks, a nonempty accepted dataset and successful reconciliation against independently supplied control totals. Following the reconciliation principles described in Oracle Retail Sales Audit [5], any unresolved difference between expected and processed financial figures would prevent database replacement until the discrepancy had been investigated and the dataset revalidated.
+
+When independent control totals are unavailable, the pipeline would classify transaction completeness as **unverified** and suspend automatic database replacement. This distinction reflects the principle that data completeness concerns the presence of expected records [1], which structural validation alone cannot establish.
+
+Under these circumstances, a designated reporting owner could authorize an exceptional replacement after reviewing the available source information, validation results and associated business risks. The authorization would require a recorded decision, reviewer identity, timestamp and justification. The dataset would retain its unverified completeness status, and any subsequently published reports would communicate this limitation to users.
+
+Exceptional authorization would apply exclusively to the absence of independent control totals. It would not override failed mandatory validation checks, unexpectedly empty accepted datasets, unresolved financial discrepancies or known differences against available control totals.
+
+The [SQLite loader](src/load_sales.py#L31-L57) would require a valid authorization record associated with the current pipeline execution and accepted dataset. Missing, incomplete or inconsistent authorization information would prevent the replacement operation from proceeding.
+
+Once authorization had been established, the existing database transaction mechanism would continue to provide rollback protection against insertion failures [2]. If authorization were withheld, previously validated sales records and the most recently published reporting outputs would remain unchanged.
 
 Historical data comparison could be introduced as a supplementary monitoring mechanism once sufficient observations from comparable reporting periods become available. The current practice dataset covers January through March 2019, providing limited evidence from which to establish reliable expectations for recurring seasonal patterns or long-term transaction volumes.
 
@@ -154,9 +164,13 @@ Under the proposed approach, the [existing recovery function](src/money_rules.py
 
 Following the distinction between data consistency and accuracy discussed by Fan [4], financial review would seek independent evidence whenever the validity of a transaction cannot be established through the existing rules. Such evidence could include original transaction records, sales receipts or independently maintained financial summaries, where available. Aggregate summaries could help identify discrepancies, while individual transaction records would be required to verify specific invoice amounts.
 
-The proposed review process would extend the existing [rejected-record handling mechanism](src/Clean_sales.py#L183-L193) by recording the affected invoice identifier, original financial values, source filename, source row and reason for investigation. Unresolved financial discrepancies would prevent the replacement of previously validated sales records until the affected transactions had been reviewed and the batch revalidated.
+The proposed review process would extend the existing [rejected-record handling mechanism](src/Clean_sales.py#L183-L193) by recording the affected invoice identifier, original financial values, source filename, source row and reason for investigation. Following the interactive audit principles described in Oracle Retail Sales Audit [5], identified financial discrepancies would remain subject to investigation until sufficient evidence supported their resolution.
 
-This approach would retain the conservative behavior of the existing recovery mechanism. A single unresolved discrepancy could still delay processing across both payment files. However, the proposed validation decision would prevent a partially accepted dataset from automatically replacing previously validated sales information while financial exceptions remained unresolved.
+The outcome of financial validation would form part of the database replacement authorization policy proposed in Section 1.3. Any unresolved financial discrepancy would prevent replacement of previously validated sales records until the affected transactions had been reviewed and the batch revalidated.
+
+This restriction would also apply when independent source control totals were unavailable. Exceptional authorization for unverified transaction completeness would not permit unresolved financial discrepancies to bypass the financial validation requirements.
+
+The proposed approach would retain the conservative behavior of the existing recovery mechanism. Although a single unresolved discrepancy could still delay processing across both payment files, the authorization policy would prevent partially accepted financial information from automatically replacing previously validated sales records.
 
 To address monetary precision inconsistencies, we propose introducing a shared financial validation rule within [money_rules.py](src/money_rules.py). Both the cleaning and loading processes would verify that tax and invoice amounts can be represented exactly in units of 0.0001, consistent with the existing [SQLite storage design](sql/schema.sql).
 
@@ -322,7 +336,15 @@ Within the existing pipeline, these principles could be applied by separating da
 
 Initially, stage-level recovery would focus on reporting failures occurring after a successful database load. This would address an existing limitation while limiting the additional complexity associated with recovering intermediate transformation states.
 
-Under the proposed implementation, a successful database load would establish a recovery checkpoint. The corresponding run identifier and a record identifying the accepted dataset would be stored within the same database transaction as the validated sales records.
+Before database replacement, the proposed implementation would require a persistent validation and authorization record linking the completed validation stages to the accepted dataset awaiting loading.
+
+The existing [data cleaning process](src/Clean_sales.py#L173-L207) produces separate outputs for accepted invoices, rejected records and conflicting transactions. However, the [SQLite loader](src/load_sales.py#L31-L57) currently receives only the accepted invoice export. Consequently, the loader cannot independently determine whether unresolved validation exceptions exist elsewhere in the processing workflow.
+
+To address this limitation, the proposed validation record would contain the pipeline execution identifier, reporting period, source file identifiers, accepted dataset identifier, invoice count, financial control total, mandatory validation results, completeness status and database replacement authorization decision. Where exceptional authorization was required, the record would additionally contain the reviewer identity, decision timestamp and justification.
+
+The accepted dataset would be associated with a content checksum calculated after validation. Before replacing existing sales records, the loader would verify that the dataset being loaded corresponds to the validated content and that the authorization belongs to the intended execution. A missing authorization record, unsuccessful mandatory validation result or mismatch between the validated and supplied datasets would prevent database replacement.
+
+Following successful authorization, the corresponding execution identifier, accepted dataset identifier, completeness status and authorization reference would be stored within the same database transaction as the validated sales records [2]. Successful completion of this transaction would establish a recovery checkpoint linking the committed database state to its supporting validation evidence.
 
 Recording this information transactionally would help address situations in which the database operation completes successfully but execution is interrupted before the external logging process records its completion.
 
@@ -534,7 +556,15 @@ The evaluation would examine three categories of experimental conditions.
 
 **Controlled failure conditions** would introduce deliberately constructed scenarios into isolated copies of the datasets and pipeline environment. These scenarios could include missing transactions, empty input files, inconsistent financial values, conflicting invoice identifiers, database insertion failures and interrupted report generation.
 
-For example, a transaction could be deliberately removed from a controlled dataset while retaining an independently established record of the expected invoice count and sales amount. This would allow the proposed completeness controls to be evaluated against a known discrepancy. Scenarios without independent control totals would also be examined to determine whether the pipeline correctly identifies completeness as unverified.
+For example, a transaction could be deliberately removed from a controlled dataset while retaining an independently established record of the expected invoice count and sales amount. This would allow the proposed completeness controls to be evaluated against a known discrepancy. The expected outcome would be the identification of the discrepancy, suspension of database replacement and preservation of previously validated sales records.
+
+Additional experiments would examine the database replacement authorization policy proposed in Section 1.3. Both complete and deliberately incomplete datasets would be evaluated without independent source control totals to determine whether the pipeline consistently classifies their completeness as unverified and suspends automatic replacement.
+
+Controlled authorization scenarios would subsequently examine whether an explicitly approved dataset could proceed while retaining its unverified completeness status. Separate scenarios would verify that exceptional authorization cannot override failed mandatory validation checks, unresolved financial discrepancies or known differences against available control totals.
+
+The evaluation would also examine missing authorization records, authorization records associated with previous executions and accepted datasets modified after validation. Each scenario would determine whether the loader prevents unauthorized replacement and preserves the previously committed sales records.
+
+Expected database contents, authorization decisions, completeness classifications and publication states would be established independently before each experiment, following the testing principles discussed by Barr et al. [8]. The observed outcomes would then be compared against these expectations to evaluate the effectiveness of the proposed authorization mechanism.
 
 **Increasing data volumes** would examine how execution time and memory consumption change as the number of transactions increases. Larger synthetic datasets would preserve the existing schema, financial relationships and representative data quality conditions.
 
